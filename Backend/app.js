@@ -1,6 +1,6 @@
 const express = require("express");
 const mongoose = require("mongoose");
-const router = require("./Routes_billing/BillingRoutes");
+const router = require("./Routes/Billing/BillingRoutes");
 
 const app = express();
 

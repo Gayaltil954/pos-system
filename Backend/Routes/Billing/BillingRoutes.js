@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const BillingControllers = require("../Controllers_billing/BillingControllers");
+const BillingControllers = require("../../Controller/Billing/BillingControllers");
 
 // Get all bills
 router.get("/", BillingControllers.getAllBills);
