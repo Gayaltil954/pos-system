@@ -1,4 +1,4 @@
-const Billing = require("../Model_billing/BillingModel");
+const Billing = require("../../Model/Billing/BillingModel");
 
 // Get all bills
 const getAllBills = async (req, res, next) => {
