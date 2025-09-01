@@ -1,15 +1,17 @@
 const express = require("express");
 const mongoose = require("mongoose");
-const router = require("./Routes/Billing/BillingRoutes");
+const billingRoutes = require("./Routes/Billing/BillingRoutes"); // Renamed for clarity
+const inventoryRoutes = require("./Routes/inventory/InventoryRoutes");
 
 const app = express();
 
-// ✅ First register JSON middleware
+// Register JSON middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ✅ Then mount your routes
-app.use("/billing", router);
+// Mount your routes
+app.use("/billing", billingRoutes);
+app.use("/inventory", inventoryRoutes);
 
 mongoose.connect("mongodb+srv://admin:8j8uD6yk.%40fapAk@cluster0.x5kd7zu.mongodb.net/pos_system?retryWrites=true&w=majority")
     .then(() => {
