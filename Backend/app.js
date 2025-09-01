@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const router = require("./Routes/Billing/BillingRoutes");
+const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
 
 const app = express();
 
@@ -10,6 +11,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // ✅ Then mount your routes
 app.use("/billing", router);
+app.use("/suppliers", supplierRoutes);
 
 mongoose.connect("mongodb+srv://admin:8j8uD6yk.%40fapAk@cluster0.x5kd7zu.mongodb.net/pos_system?retryWrites=true&w=majority")
     .then(() => {
