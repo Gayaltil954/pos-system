@@ -90,6 +90,65 @@ const getById = async (req, res, next) => {
     return res.status(200).json({ bill });
 };
 
+//Update details
+const updatebill = async (req, res, next) => {
+
+    const id = req.params.id;
+    const {
+        billNumber,
+        date,
+        cashierId,
+        orderType,
+        tableNumber,
+        items,
+        subtotal,
+        discount,
+        tax,
+        totalAmount,
+        paymentMethod,
+        amountPaid,
+        changeDue,
+        customerId,
+        status,
+    } = req.body;
+    
+
+    let bills;
+
+    try {
+        bills = await Billing.findByIdAndUpdate(id,
+            {billNumber: billNumber, date: date, cashierId: cashierId, orderType: orderType, tableNumber: tableNumber, items: items, subtotal: subtotal, discount: discount, tax: tax, totalAmount: totalAmount, paymentMethod: paymentMethod, amountPaid: amountPaid, changeDue: changeDue, customerId: customerId, status: status});
+            bills = await bill.save();
+    }catch(err) {
+        console.log(err);
+    }
+    if (!bills) {
+        return res.status(404).json({ message: "Unable to update user details" });
+    }
+
+    return res.status(200).json({ bills });
+
+};
+
+// Delete bill details
+
+const deletebill = async (req, res, next) => {
+    const id = req.params.id;
+
+    let bill;
+
+    try{
+        bill = await Billing.findByIdAndDelete(id)
+    }catch (err){
+        console.log(err);
+    }
+    if (!bill) {
+        return res.status(404).json({ message: "Unable to delete" });
+    }
+
+    return res.status(200).json({ bill});
+}
+
 
 
 // Export functions
@@ -97,4 +156,6 @@ module.exports = {
     getAllBills,
     addBills,
     getById,
+    updatebill,
+    deletebill,
 };
