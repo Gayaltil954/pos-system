@@ -1,0 +1,97 @@
+/* AddEmployee.css */
+
+.form-container {
+    max-width: 700px;
+    margin: 50px auto;
+    padding: 40px 50px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.form-title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 25px;
+}
+
+.form-message {
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: green;
+}
+
+.form-message:empty {
+    display: none;
+}
+
+.employee-form .form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.employee-form .form-group label {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.employee-form .form-group input,
+.employee-form .form-group select,
+.employee-form .form-group textarea {
+    padding: 10px 15px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.employee-form .form-group input:focus,
+.employee-form .form-group select:focus,
+.employee-form .form-group textarea:focus {
+    border-color: #007BFF;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+}
+
+.employee-form textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.employee-form select {
+    cursor: pointer;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 12px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    background-color: #007BFF;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-submit:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .form-container {
+        padding: 30px 25px;
+    }
+    
+    .form-title {
+        font-size: 24px;
+    }
+}
