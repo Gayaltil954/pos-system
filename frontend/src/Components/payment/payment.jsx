@@ -1,104 +1,87 @@
-import React, { useState } from "react";
-import "./Payment.css";
+import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import axios from "axios";
+import './Payment.css';
 
 const Payment = () => {
+  const location = useLocation();
+  const [order, setOrder] = useState(location.state?.orderData || {});
   const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState("Cash");
-  const [orderNote, setOrderNote] = useState("");
-  const [cart, setCart] = useState([
-    { id: 1, name: "Cheese Burger", price: 120, qty: 1, image: "cheese-burger.jpg" },
-    { id: 2, name: "Chicken Burger", price: 220, qty: 1, image: "chicken-burger.jpg" },
-  ]);
-  const [discount, setDiscount] = useState(0);
-  const [coupon, setCoupon] = useState("");
+  const [method, setMethod] = useState(order.paymentMethod || "Cash");
+  const [notes, setNotes] = useState(order.notes || "");
 
-  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const tax = subtotal * 0.1; // 10% tax
-  const total = subtotal + tax - discount;
+  const subtotal = order.subtotal || 0;
+  const tax = order.tax || 0;
+  const discount = order.discount || 0;
+  const total = order.totalAmount || 0;
 
-  const handleKeypad = (value) => {
-    if (value === "clear") {
-      setAmount("");
-    } else if (value === "back") {
-      setAmount(amount.slice(0, -1));
-    } else {
-      setAmount(amount + value);
+  const handlePay = async () => {
+    const amountPaid = parseFloat(amount);
+    if (isNaN(amountPaid) || amountPaid < total) {
+      alert("Amount is insufficient!");
+      return;
     }
-  };
 
-  const applyCoupon = () => {
-    if (coupon === "DISCOUNT10") {
-      setDiscount(subtotal * 0.1);
-    } else {
-      setDiscount(0);
+    const updatedOrder = {
+      ...order,
+      paymentMethod: method,
+      amountPaid,
+      changeDue: amountPaid - total,
+      status: "Paid",
+      notes,
+    };
+
+    try {
+      // POST to backend
+      const response = await axios.post("http://localhost:5000/billing", updatedOrder);
+      alert("Payment successful and order saved!");
+      console.log(response.data);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to save order!");
     }
   };
 
   return (
     <div className="payment-container">
-      {/* Left Side */}
       <div className="payment-left">
-        <div className="amount-method">
-          <input
-            type="text"
-            placeholder="Amount"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-          <select value={method} onChange={(e) => setMethod(e.target.value)}>
-            <option value="Cash">Cash</option>
-            <option value="Card">Card</option>
-            <option value="UPI">UPI</option>
-          </select>
-        </div>
-
-        <button className="btn-primary">Add Another Payment Method</button>
-
-        <textarea
-          placeholder="Add Order Note"
-          value={orderNote}
-          onChange={(e) => setOrderNote(e.target.value)}
+        <h3>Order Info</h3>
+        
+        <p><strong>Date:</strong> {order.date}</p>
+        <p><strong>Cashier ID:</strong> {order.cashierId}</p>
+        <p><strong>Order Type:</strong> {order.orderType}</p>
+        {order.orderType === "Dine-In" && <p><strong>Table Number:</strong> {order.tableNumber}</p>}
+        
+        <h3>Payment</h3>
+        <input
+          type="text"
+          placeholder="Enter Amount Paid"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
         />
-
-        <div className="keypad">
-          <div className="keypad-row">
-            <button onClick={() => handleKeypad("374")}>$374.00</button>
-            <button onClick={() => handleKeypad("375")}>$375.00</button>
-            <button onClick={() => handleKeypad("380")}>$380.00</button>
-            <button onClick={() => handleKeypad("390")}>$390.00</button>
-          </div>
-          <div className="keypad-grid">
-            {["1","2","3","clear","4","5","6","back","7","8","9","Pay","0",".","00","Cancel"].map((key) => (
-              <button
-                key={key}
-                className={key === "Pay" ? "pay-btn" : key === "Cancel" ? "cancel-btn" : ""}
-                onClick={() => {
-                  if (key === "clear") handleKeypad("clear");
-                  else if (key === "back") handleKeypad("back");
-                  else if (key === "Pay") alert("Payment Successful!");
-                  else if (key === "Cancel") setAmount("");
-                  else handleKeypad(key);
-                }}
-              >
-                {key}
-              </button>
-            ))}
-          </div>
-        </div>
+        <select value={method} onChange={(e) => setMethod(e.target.value)}>
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+          <option value="UPI">UPI</option>
+        </select>
+        <textarea
+          placeholder="Order Notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+        <button onClick={handlePay} className="pay-btn">
+          Proceed to Pay ${total.toFixed(2)}
+        </button>
       </div>
 
-      {/* Right Side */}
       <div className="payment-right">
         <h3>Cart Items</h3>
         <div className="cart-list">
-          {cart.map((item) => (
-            <div key={item.id} className="cart-item">
-              <img src={require(`../assets/images/${item.image}`)} alt={item.name} />
-              <div>
-                <p>{item.name}</p>
-                <span>${item.price} x {item.qty}</span>
-              </div>
-              <span>${item.price * item.qty}</span>
+          {order.items?.map((item, idx) => (
+            <div key={idx} className="cart-item">
+              <p>{item.itemName}</p>
+              <span>{item.quantity} x ${item.unitPrice}</span>
+              <span>${item.lineTotal}</span>
             </div>
           ))}
         </div>
@@ -109,19 +92,6 @@ const Payment = () => {
           <p>Discount: <span>${discount.toFixed(2)}</span></p>
           <p>Total: <b>${total.toFixed(2)}</b></p>
         </div>
-
-        <div className="actions">
-          <input
-            type="text"
-            placeholder="Enter Coupon"
-            value={coupon}
-            onChange={(e) => setCoupon(e.target.value)}
-          />
-          <button onClick={applyCoupon}>Apply</button>
-          <button className="hold-btn">Hold Order</button>
-        </div>
-
-        <button className="proceed-btn">Proceed to Pay ${total.toFixed(2)}</button>
       </div>
     </div>
   );

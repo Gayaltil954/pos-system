@@ -20,7 +20,6 @@ const getAllBills = async (req, res, next) => {
 // Add a new bill
 const addBills = async (req, res, next) => {
     const {
-        billNumber,
         date,
         cashierId,
         orderType,
@@ -40,8 +39,21 @@ const addBills = async (req, res, next) => {
     let bill;
 
     try {
+        // Find the last bill to get the number
+        const lastBill = await Billing.findOne().sort({ _id: -1 }); // latest bill
+        let lastNumber = 0;
+
+        if (lastBill && lastBill.billNumber) {
+            // Extract numeric part from BILL-xxxx
+            lastNumber = parseInt(lastBill.billNumber.split("-")[1], 10);
+        }
+
+        // Increment by 1 and pad with zeros
+        const newBillNumber = `BILL-${String(lastNumber + 1).padStart(4, "0")}`;
+
+        // Create new bill
         bill = new Billing({
-            billNumber,
+            billNumber: newBillNumber,
             date,
             cashierId,
             orderType,
@@ -57,6 +69,7 @@ const addBills = async (req, res, next) => {
             customerId,
             status,
         });
+
         await bill.save();
     } catch (err) {
         console.error(err);
@@ -69,6 +82,7 @@ const addBills = async (req, res, next) => {
 
     return res.status(200).json({ bill });
 };
+
 
 // Get bill by ID
 const getById = async (req, res, next) => {
