@@ -33,7 +33,7 @@ const Login = () => {
       // ✅ Navigate based on role
       switch (response.data.user.role) {
         case "Admin":
-          navigate("/admin-dashboard");
+          navigate("/Dashboard");
           break;
         case "Cashier":
           navigate("/home");

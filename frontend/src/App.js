@@ -5,6 +5,8 @@ import Login from './Components/login/Login.jsx';   // ⬅️ New login page
 import Home from './pages/Home.jsx';
 import Payment from './Components/payment/Payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
+import Dashboard from './Components/Admin/Dashboard.jsx';
+
 
 function App() {
   return (
@@ -17,6 +19,8 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/payment" element={<Payment />} />
         <Route path="/orders" element={<Orders />} />
+        <Route path="/Dashboard" element={<Dashboard />} />
+
       </Routes>
     </div>
   );

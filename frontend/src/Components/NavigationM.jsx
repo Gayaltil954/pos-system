@@ -1,27 +1,50 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import "./NavigationM.css";
 
 const NavigationM = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
-    // Clear saved user data
     localStorage.removeItem("user");
-
-    // Redirect to login
     navigate("/");
   };
 
+  // Sidebar items list
+  const menuItems = [
+    { icon: "🏠", label: "Home", path: "/home" },
+    { icon: "👤", label: "Customers", path: "/customers" },
+    { icon: "🍽️", label: "Tables", path: "/tables" },
+    { icon: "📦", label: "Orders", path: "/orders" },
+    { icon: "🧾", label: "Statistics", path: "/statistics" },
+    { icon: "⚙️", label: "Settings", path: "/settings" },
+    { icon: "📊", label: "Admin Dashboard", path: "/admin" },
+  ];
+
   return (
     <aside className="sidebar">
-      <div className="sidebar-icon">🏠 Home</div>
-      <div className="sidebar-icon">👤 Customers</div>
-      <div className="sidebar-icon">🍽️ Tables</div>
-      <div className="sidebar-icon" onClick={() => navigate("/orders")}>📦 Orders</div>
-      <div className="sidebar-icon">📊 Statistics</div>
-      <div className="sidebar-icon">⚙️ Settings</div>
-      <div className="sidebar-icon" onClick={handleLogout}>🔓 Logout</div>
+      <div className="sidebar-logo">☕ CafePOS</div>
+
+      <nav className="sidebar-menu">
+        {menuItems.map((item, index) => (
+          <div
+            key={index}
+            className={`sidebar-item ${
+              location.pathname === item.path ? "active" : ""
+            }`}
+            onClick={() => navigate(item.path)}
+          >
+            <span className="sidebar-icon">{item.icon}</span>
+            <span className="sidebar-label">{item.label}</span>
+          </div>
+        ))}
+
+        <div className="sidebar-item logout" onClick={handleLogout}>
+          <span className="sidebar-icon">🔓</span>
+          <span className="sidebar-label">Logout</span>
+        </div>
+      </nav>
     </aside>
   );
 };
