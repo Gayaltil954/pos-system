@@ -3,7 +3,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Login from './Components/login/Login.jsx';   // ⬅️ New login page
 import Home from './pages/Home.jsx';
-import Payment from './Components/payment/Payment.jsx';
+import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
 
