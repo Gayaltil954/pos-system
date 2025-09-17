@@ -1,0 +1,138 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #F9FAF5; /* Off White */
+    margin: 0;
+    padding: 0;
+    color: #1A1A1A; /* Dark neutral for text */
+}
+
+.header {
+    background: #6E77EE; /* Accent Blue/Purple */
+    color: #F9FAF5; /* Off White */
+    text-align: center;
+    padding: 15px 100px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #E4E4E4; /* Light Gray */
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #6E77EE; /* Accent Blue/Purple */
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    color: #6E77EE; /* Accent Blue/Purple */
+    margin-bottom: 5px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #B7BAC3; /* Neutral Gray */
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 14px;
+    background-color: #F9FAF5; /* Off White */
+    color: #1A1A1A; /* Text */
+}
+
+textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.product-row {
+    margin-bottom: 15px;
+    padding: 15px;
+    background: #E4E4E4; /* Light Gray */
+    border-radius: 5px;
+    position: relative;
+}
+
+.delete-product {
+    background: #6E77EE; /* Accent */
+    border: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.delete-product:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(110, 119, 238, 0.3);
+}
+
+.delete-product svg {
+    width: 12px;
+    height: 12px;
+    fill: #F9FAF5; /* White icon */
+    transition: transform 0.3s ease;
+}
+
+.delete-product:hover svg {
+    transform: rotate(90deg);
+}
+
+.add-product {
+    background-color: #6E77EE; /* Accent */
+    color: #F9FAF5;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    width: 100%;
+    transition: background-color 0.3s;
+    margin-bottom: 20px;
+}
+
+.add-product:hover {
+    background-color: #565ED9; /* Darker accent */
+}
+
+button {
+    background-color: #6E77EE; /* Accent */
+    color: #F9FAF5;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #565ED9; /* Darker accent */
+}

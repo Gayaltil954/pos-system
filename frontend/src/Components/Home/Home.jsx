@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import './Home.css';
+import { useNavigate } from "react-router-dom";
+
 
 const categories = ['All', 'Chinese', 'Beverages', 'Bakery', 'Pizza', 'Burgers'];
 
@@ -21,6 +23,9 @@ const Home = () => {
   const [coupon, setCoupon] = useState(null);
   const [discount, setDiscount] = useState(0);
   const [holdCart, setHoldCart] = useState([]);
+
+  const navigate = useNavigate();
+
 
   const handleAddToCart = (product) => {
     setCartItems([...cartItems, product]);
@@ -74,7 +79,7 @@ const Home = () => {
         <div className="sidebar-icon">👤 Customers</div>
         <div className="sidebar-icon">🍽️ Tables</div>
         <div className="sidebar-icon">📦 Orders</div>
-        <div className="sidebar-icon">📊 Statistics</div>
+        <div className="sidebar-icon" onClick={() => navigate("/supplierDashboard")}>📊 Statistics</div>
         <div className="sidebar-icon">⚙️ Settings</div>
         <div className="sidebar-icon">🔓 Logout</div>
       </aside>
