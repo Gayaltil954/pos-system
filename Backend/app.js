@@ -2,6 +2,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
 
+
+
 // ✅ Import all route modules
 const billingRoutes = require("./Routes/Billing/BillingRoutes");
 const customerRoutes = require("./Routes/cusRouters/cusRouters");
@@ -10,8 +12,10 @@ const employeeRoutes = require("./Routes/Employee/EmployeeRoutes");
 const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
 
 const app = express();
+const cors = require('cors');
 
 // ✅ Middleware
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -29,3 +33,5 @@ mongoose.connect("mongodb+srv://admin:8j8uD6yk.%40fapAk@cluster0.x5kd7zu.mongodb
         app.listen(5000, () => console.log("🚀 Server running on port 5000"));
     })
     .catch((err) => console.error("❌ MongoDB connection error:", err));
+
+
