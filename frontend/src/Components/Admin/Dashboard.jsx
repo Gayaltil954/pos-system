@@ -9,7 +9,7 @@ export default function Dashboard() {
         <h2 className="admin-logo">☕ CafePOS</h2>
         <nav className="admin-menu">
           <a href="#" className="admin-active">🏠 Dashboard</a>
-          <a href="#">📦 Suppliers</a>
+          <a href="/supplier-dashboard">📦 Suppliers</a>
           <a href="#">👥 Customers</a>
           <a href="#">📊 Inventory</a>
           <a href="/employee">👔 Employees</a>

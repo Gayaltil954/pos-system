@@ -9,8 +9,8 @@ import ViewEmployee from "./Components/EmployeeManagement/ViewEmployee.jsx";
 import UpdateEmployee from "./Components/EmployeeManagement/UpdateEmployee.jsx";
 import DashbordHome from './Components/EmployeeManagement/Sidebar/DashbordHome.jsx';
 import DashboardLayout from './Components/EmployeeManagement/Sidebar/DashboardLayout.jsx';
-import EmployeeAttendance from './Components/EmployeeManagement/Attendance/EmployeeAttendance.jsx";
-import EmployeeSalary from './Components/EmployeeManagement/Employee Salary/EmployeeSalary.jsx";
+import EmployeeAttendance from './Components/EmployeeManagement/Attendance/EmployeeAttendance.jsx';
+import EmployeeSalary from './Components/EmployeeManagement/Employee Salary/EmployeeSalary.jsx';
 import Reports from './Components/EmployeeManagement/Reports/Reports.jsx';
 import Account from './Components/EmployeeManagement/Account/Account.jsx';
 
@@ -22,7 +22,6 @@ import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
 
 // ✅ Supplier & Navigation
-import HomeAlt from './Components/Home/Home.jsx'; // second Home (renamed to avoid clash)
 import SupplierDashboard from './Components/Supplier/SupplierDashboard.jsx';
 import Navigation from './Components/Navigation/Navigation.jsx';
 import SupplierCreate from './Components/Supplier/SupplierCreate.jsx';
@@ -46,8 +45,6 @@ function App() {
       <Route path="/supplier-create" element={<SupplierCreate />} />
       <Route path="/supplier-read" element={<SupplierRead />} />
 
-      {/* 🔹 Extra home (from Components/Home/Home.jsx) */}
-      <Route path="/home-alt" element={<HomeAlt />} />
 
       {/* 🔹 Employee Management (nested under /employee) */}
       <Route path="/employee" element={<DashboardLayout />}>
