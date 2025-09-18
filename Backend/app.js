@@ -31,7 +31,7 @@ app.use("/employee", employeeRoutes);
 app.use("/suppliers", supplierRoutes);
 app.use("/users", userRoutes); // User login/register
 
-// ✅ MongoDB connection
+// ✅ MongoDB connection (single connection)
 mongoose
   .connect(
     "mongodb+srv://admin:8j8uD6yk.%40fapAk@cluster0.x5kd7zu.mongodb.net/pos_system?retryWrites=true&w=majority"

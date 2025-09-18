@@ -3,47 +3,63 @@ import './App.css';
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 
-// Employee Management Components
+// ✅ Employee Management Components
 import AddEmployee from "./Components/EmployeeManagement/AddEmployee.jsx";
 import ViewEmployee from "./Components/EmployeeManagement/ViewEmployee.jsx";
 import UpdateEmployee from "./Components/EmployeeManagement/UpdateEmployee.jsx";
 import DashbordHome from './Components/EmployeeManagement/Sidebar/DashbordHome.jsx';
 import DashboardLayout from './Components/EmployeeManagement/Sidebar/DashboardLayout.jsx';
-import EmployeeAttendance from './Components/EmployeeManagement/Attendance/EmployeeAttendance.jsx';
-import EmployeeSalary from './Components/EmployeeManagement/Employee Salary/EmployeeSalary.jsx';
+import EmployeeAttendance from './Components/EmployeeManagement/Attendance/EmployeeAttendance.jsx";
+import EmployeeSalary from './Components/EmployeeManagement/Employee Salary/EmployeeSalary.jsx";
 import Reports from './Components/EmployeeManagement/Reports/Reports.jsx';
 import Account from './Components/EmployeeManagement/Account/Account.jsx';
 
-// Other Pages / Components
+// ✅ Other Pages / Components
 import Login from './Components/login/Login.jsx';
-import Home from './pages/Home.jsx';
+import Home from './pages/Home.jsx';              // first Home
 import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
 
+// ✅ Supplier & Navigation
+import HomeAlt from './Components/Home/Home.jsx'; // second Home (renamed to avoid clash)
+import SupplierDashboard from './Components/Supplier/SupplierDashboard.jsx';
+import Navigation from './Components/Navigation/Navigation.jsx';
+import SupplierCreate from './Components/Supplier/SupplierCreate.jsx';
+import SupplierRead from './Components/Supplier/SupplierRead.jsx';
+
 function App() {
   return (
     <Routes>
-      {/* Login page */}
+      {/* 🔹 Authentication / Login */}
       <Route path="/" element={<Login />} />
 
-      {/* After login pages */}
+      {/* 🔹 General pages */}
       <Route path="/home" element={<Home />} />
       <Route path="/payment" element={<Payment />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/navigation" element={<Navigation />} />
 
-      {/* Employee Management routes using DashboardLayout */} 
-       <Route path="/employee" element={<DashboardLayout />}>
-         <Route index element={<DashbordHome />} /> 
-         <Route path="add-employee" element={<AddEmployee />} />
+      {/* 🔹 Supplier Management */}
+      <Route path="/supplier-dashboard" element={<SupplierDashboard />} />
+      <Route path="/supplier-create" element={<SupplierCreate />} />
+      <Route path="/supplier-read" element={<SupplierRead />} />
+
+      {/* 🔹 Extra home (from Components/Home/Home.jsx) */}
+      <Route path="/home-alt" element={<HomeAlt />} />
+
+      {/* 🔹 Employee Management (nested under /employee) */}
+      <Route path="/employee" element={<DashboardLayout />}>
+        <Route index element={<DashbordHome />} />
+        <Route path="add-employee" element={<AddEmployee />} />
         <Route path="viewemployee" element={<ViewEmployee />} />
         <Route path="update-employee/:id" element={<UpdateEmployee />} />
         <Route path="attendance-status" element={<EmployeeAttendance />} />
         <Route path="salary" element={<EmployeeSalary />} />
         <Route path="reports" element={<Reports />} />
         <Route path="account" element={<Account />} />
-       </Route>
+      </Route>
     </Routes>
   );
 }
