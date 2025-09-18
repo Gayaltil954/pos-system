@@ -3,17 +3,15 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
+const app = express();
+
 // ✅ Import all route modules
 const billingRoutes = require("./Routes/Billing/BillingRoutes");
 const customerRoutes = require("./Routes/cusRouters/cusRouters");
 const inventoryRoutes = require("./Routes/inventory/InventoryRoutes");
 const employeeRoutes = require("./Routes/Employee/EmployeeRoutes");
 const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
-
-// ⬅️ User login/register API
-const userRoutes = require("./Routes/user/UserRoutes");
-
-const app = express();
+const userRoutes = require("./Routes/user/UserRoutes"); // ⬅️ User login/register
 
 // ✅ Middleware
 app.use(cors());
@@ -29,9 +27,9 @@ app.use("/customers", customerRoutes);
 app.use("/inventory", inventoryRoutes);
 app.use("/employee", employeeRoutes);
 app.use("/suppliers", supplierRoutes);
-app.use("/users", userRoutes); // User login/register
+app.use("/users", userRoutes);
 
-// ✅ MongoDB connection (single connection)
+// ✅ MongoDB connection
 mongoose
   .connect(
     "mongodb+srv://admin:8j8uD6yk.%40fapAk@cluster0.x5kd7zu.mongodb.net/pos_system?retryWrites=true&w=majority"

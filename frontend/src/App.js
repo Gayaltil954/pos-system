@@ -16,7 +16,7 @@ import Account from './Components/EmployeeManagement/Account/Account.jsx';
 
 // ✅ Other Pages / Components
 import Login from './Components/login/Login.jsx';
-import Home from './pages/Home.jsx';              // first Home
+import Home from './pages/Home.jsx';  // First Home
 import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
@@ -27,6 +27,13 @@ import Navigation from './Components/Navigation/Navigation.jsx';
 import SupplierCreate from './Components/Supplier/SupplierCreate.jsx';
 import SupplierRead from './Components/Supplier/SupplierRead.jsx';
 
+// ✅ Customer Management
+import CusPage from './Components/cusManagement/cusPage.jsx';
+import CusPopUp from './Components/cusManagement/cusPopUp.jsx';
+
+// ✅ Second Home (to avoid clash, renamed)
+import HomeAlt from './Components/Home/Home.jsx';
+
 function App() {
   return (
     <Routes>
@@ -35,6 +42,7 @@ function App() {
 
       {/* 🔹 General pages */}
       <Route path="/home" element={<Home />} />
+      <Route path="/home-alt" element={<HomeAlt />} /> {/* Second Home */}
       <Route path="/payment" element={<Payment />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
@@ -45,6 +53,9 @@ function App() {
       <Route path="/supplier-create" element={<SupplierCreate />} />
       <Route path="/supplier-read" element={<SupplierRead />} />
 
+      {/* 🔹 Customer Management */}
+      <Route path="/customers" element={<CusPage />} />
+      <Route path="/customer-popup" element={<CusPopUp />} />
 
       {/* 🔹 Employee Management (nested under /employee) */}
       <Route path="/employee" element={<DashboardLayout />}>
