@@ -33,17 +33,17 @@ function App() {
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
 
-      {/* Employee Management routes using DashboardLayout */}
-      <Route path="/employee" element={<DashboardLayout />}>
-        <Route index element={<DashbordHome />} />
-        <Route path="add-employee" element={<AddEmployee />} />
+      {/* Employee Management routes using DashboardLayout */} 
+       <Route path="/employee" element={<DashboardLayout />}>
+         <Route index element={<DashbordHome />} /> 
+         <Route path="add-employee" element={<AddEmployee />} />
         <Route path="viewemployee" element={<ViewEmployee />} />
         <Route path="update-employee/:id" element={<UpdateEmployee />} />
         <Route path="attendance-status" element={<EmployeeAttendance />} />
         <Route path="salary" element={<EmployeeSalary />} />
         <Route path="reports" element={<Reports />} />
         <Route path="account" element={<Account />} />
-      </Route>
+       </Route>
     </Routes>
   );
 }

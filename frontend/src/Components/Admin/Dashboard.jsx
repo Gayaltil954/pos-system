@@ -12,7 +12,7 @@ export default function Dashboard() {
           <a href="#">📦 Suppliers</a>
           <a href="#">👥 Customers</a>
           <a href="#">📊 Inventory</a>
-          <a href="#">👔 Employees</a>
+          <a href="/employee">👔 Employees</a>
           <a href="#">💳 Payments</a>
           <a href="#">🔄 Transactions</a>
           <a href="#">🧾 Invoices</a>
