@@ -1,0 +1,134 @@
+/* ====== Container ====== */
+.supCreate-container {
+  max-width: 95%;
+  margin: 20px auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.supCreate-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.supCreate-header h1 {
+  font-size: 28px;
+  color: #6e77ee; /* Accent Blue/Purple */
+}
+
+/* ====== Card ====== */
+.supCreate-card {
+  background: #f9faf5; /* Off White */
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ====== Form Group ====== */
+.supCreate-form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.supCreate-form-group label {
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.supCreate-form-group input,
+.supCreate-form-group textarea,
+.supCreate-form-group select {
+  padding: 8px 10px;
+  border: 1px solid #b7bac3; /* Neutral Gray */
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+.supCreate-form-group input:focus,
+.supCreate-form-group textarea:focus,
+.supCreate-form-group select:focus {
+  border-color: #6e77ee; /* Accent Blue/Purple */
+  box-shadow: 0 0 4px rgba(110, 119, 238, 0.2);
+}
+
+.supCreate-form-group textarea {
+  resize: vertical;
+}
+
+/* ====== Product Rows ====== */
+.supCreate-product-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  background: #e4e4e4; /* Light gray background for product row */
+  padding: 10px;
+  border-radius: 8px;
+  align-items: center;
+}
+
+.supCreate-product-row input {
+  flex: 1 1 120px;
+}
+
+/* ====== Add/Delete Product Buttons ====== */
+.supCreate-add-product,
+.supCreate-delete-product {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  background: #6e77ee;
+  color: #fff;
+  transition: 0.2s ease;
+}
+
+.supCreate-add-product:hover,
+.supCreate-delete-product:hover {
+  background: #5a61d1;
+}
+
+.supCreate-delete-product {
+  background: #b7bac3;
+  flex: 0 0 auto;
+}
+
+.supCreate-delete-product:hover {
+  background: #9aa0ab;
+}
+
+/* ====== Submit Button ====== */
+button[type="submit"] {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  background: #6e77ee;
+  color: #fff;
+  transition: 0.2s ease;
+}
+
+button[type="submit"]:hover {
+  background: #5a61d1;
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+  .supCreate-product-row {
+    flex-direction: column;
+  }
+
+  .supCreate-product-row input {
+    flex: 1 1 100%;
+  }
+}
