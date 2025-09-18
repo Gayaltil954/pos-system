@@ -31,8 +31,6 @@ import SupplierRead from './Components/Supplier/SupplierRead.jsx';
 import CusPage from './Components/cusManagement/cusPage.jsx';
 import CusPopUp from './Components/cusManagement/cusPopUp.jsx';
 
-// ✅ Second Home (to avoid clash, renamed)
-import HomeAlt from './Components/Home/Home.jsx';
 
 function App() {
   return (
@@ -42,7 +40,6 @@ function App() {
 
       {/* 🔹 General pages */}
       <Route path="/home" element={<Home />} />
-      <Route path="/home-alt" element={<HomeAlt />} /> {/* Second Home */}
       <Route path="/payment" element={<Payment />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
