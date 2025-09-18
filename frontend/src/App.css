@@ -1,0 +1,21 @@
+.cusApp {
+  text-align: center;
+}
+
+.cusApp-header {
+  background-color: #282c34;
+  padding: 20px;
+  color: white;
+}
+
+.cusApp-button {
+  background-color: #61dafb;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.cusApp-button:hover {
+  background-color: #21a1f1;
+}
