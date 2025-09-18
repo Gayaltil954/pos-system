@@ -1,89 +1,117 @@
+// Backend/Controller/Employee/EmployeeController.js
 const Employee = require("../../Model/Employee/EmployeeModel");
+const nodemailer = require("nodemailer");
 
-// ✅ Get all employees
+// Send Welcome Email
+const SendWelcomeEmail = async (employee) => {
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "your-email@gmail.com",       // your Gmail
+        pass: "your-email-password",  // your Gmail password or App Password if 2FA is enabled
+      },
+    });
+
+    const mailOptions = {
+      from: "your-email@gmail.com",
+      to: employee.email,
+      subject: "Welcome to the Company!",
+      text: `Hello ${employee.firstName},\n\nWelcome to the team! Your Employee ID is ${employee.Employee_ID}.\n\nRegards,\nCompany HR`,
+    };
+
+     await transporter.sendMail(mailOptions);
+    console.log("Email sent to:", employee.email);
+  } catch (error) {
+    console.error("Error sending email:", error);
+  }
+};
+
+// Get all employees
 const getAllEmployees = async (req, res) => {
-    try {
-        const employees = await Employee.find();
-        if (!employees || employees.length === 0) {
-            return res.status(404).json({ message: "No Employees Found" });
-        }
-        return res.status(200).json({ employees });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Server Error", error: err.message });
-    }
+  try {
+    const employees = await Employee.find();
+    // 200 with empty list is nicer for UIs
+    return res.status(200).json({ employees });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server Error", error: err.message });
+  }
 };
 
-// ✅ Add new employee
+// Add new employee (with file)
 const addEmployee = async (req, res) => {
-    const { firstName, lastName, email, position, Employee_ID, age, address, Add_Image } = req.body;
-    try {
-        const employee = new Employee({
-            firstName,
-            lastName,
-            email,
-            position,
-            Employee_ID,
-            age,
-            address,
-            Add_Image
-        });
-        await employee.save();
-        return res.status(201).json({ employee });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Unable To Add Employee", error: err.message });
+  try {
+    // Debug logs (helpful if still failing)
+    // console.log("BODY:", req.body);
+    // console.log("FILE:", req.file);
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Image not uploaded (field name must be 'Add_Image')." });
     }
+
+    const { firstName, lastName, email, position, Employee_ID, age, address } = req.body;
+    const Add_Image = req.file.path; // e.g. 'uploads/169...-photo.jpg'
+
+    const employee = new Employee({
+      firstName,
+      lastName,
+      email,
+      position,
+      Employee_ID,
+      age,
+      address,
+      Add_Image
+    });
+
+    await employee.save();
+    // Send welcome email (don't await, fire-and-forget)
+    SendWelcomeEmail(employee);
+
+    return res.status(201).json({ employee });
+  } catch (err) {
+    console.error("Add employee error:", err);
+    // Send the real reason back to the client for visibility
+    return res.status(500).json({ message: "Unable To Add Employee", error: err.message });
+  }
 };
 
-// ✅ Get employee by ID
+// Get by ID
 const getById = async (req, res) => {
-    const id = req.params.id;
-    try {
-        const employee = await Employee.findById(id);
-        if (!employee) {
-            return res.status(404).json({ message: "No Employee Found" });
-        }
-        return res.status(200).json({ employee });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Server Error", error: err.message });
-    }
+  try {
+    const employee = await Employee.findById(req.params.id);
+    if (!employee) return res.status(404).json({ message: "No Employee Found" });
+    return res.status(200).json({ employee });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server Error", error: err.message });
+  }
 };
 
-// ✅ Update employee
+// Update
 const updateEmployee = async (req, res) => {
-    const id = req.params.id;
-    const { firstName, lastName, email, position, Employee_ID, age, address, Add_Image } = req.body;
-    try {
-        const employee = await Employee.findByIdAndUpdate(
-            id,
-            { firstName, lastName, email, position, Employee_ID, age, address, Add_Image },
-            { new: true }
-        );
-        if (!employee) {
-            return res.status(404).json({ message: "Unable To Update Employee By this ID" });
-        }
-        return res.status(200).json({ employee });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Server Error", error: err.message });
-    }
+  try {
+    const { id } = req.params;
+    // NOTE: for updating image with file upload, add multer to PUT route too.
+    const employee = await Employee.findByIdAndUpdate(id, req.body, { new: true });
+    if (!employee) return res.status(404).json({ message: "Unable To Update Employee By this ID" });
+    return res.status(200).json({ employee });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server Error", error: err.message });
+  }
 };
 
-// ✅ Delete employee
+// Delete
 const deleteEmployee = async (req, res) => {
-    const id = req.params.id;
-    try {
-        const employee = await Employee.findByIdAndDelete(id);
-        if (!employee) {
-            return res.status(404).json({ message: "Unable To Delete Employee By this ID" });
-        }
-        return res.status(200).json({ message: "Employee Successfully Deleted" });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Server Error", error: err.message });
-    }
+  try {
+    const employee = await Employee.findByIdAndDelete(req.params.id);
+    if (!employee) return res.status(404).json({ message: "Unable To Delete Employee By this ID" });
+    return res.status(200).json({ message: "Employee Successfully Deleted" });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server Error", error: err.message });
+  }
 };
 
 exports.getAllEmployees = getAllEmployees;

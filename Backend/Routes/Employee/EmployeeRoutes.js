@@ -1,12 +1,30 @@
+// Backend/Routes/Employee/EmployeeRoutes.js
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
 const Employee = require("../../Controller/Employee/EmployeeController");
 
+// Multer storage
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, "uploads/"),
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + "-" + file.originalname);
+  }
+});
+const upload = multer({ storage });
 
-router.get("/", Employee.getAllEmployees);    
-router.post("/", Employee.addEmployee);        
-router.get("/:id", Employee.getById);          
-router.put("/:id", Employee.updateEmployee);   
+// ✅ CREATE (with file upload) — keep ONLY this POST
+router.post("/", upload.single("Add_Image"), Employee.addEmployee);
+
+// ✅ READ
+router.get("/", Employee.getAllEmployees);
+router.get("/:id", Employee.getById);
+
+// ✅ UPDATE
+router.put("/:id", Employee.updateEmployee);
+
+// ✅ DELETE
 router.delete("/:id", Employee.deleteEmployee);
 
 module.exports = router;
