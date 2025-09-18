@@ -1,138 +1,134 @@
-body {
-    font-family: 'Poppins', sans-serif;
-    background-color: #F9FAF5; /* Off White */
-    margin: 0;
-    padding: 0;
-    color: #1A1A1A; /* Dark neutral for text */
+/* ====== Container ====== */
+.supCreate-container {
+  max-width: 95%;
+  margin: 20px auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.header {
-    background: #6E77EE; /* Accent Blue/Purple */
-    color: #F9FAF5; /* Off White */
-    text-align: center;
-    padding: 15px 100px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+.supCreate-header {
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-.header h1 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: 1px;
+.supCreate-header h1 {
+  font-size: 28px;
+  color: #6e77ee; /* Accent Blue/Purple */
 }
 
-.container {
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 30px;
-    background: #E4E4E4; /* Light Gray */
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+/* ====== Card ====== */
+.supCreate-card {
+  background: #f9faf5; /* Off White */
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-h2 {
-    text-align: center;
-    color: #6E77EE; /* Accent Blue/Purple */
-    margin-bottom: 20px;
+/* ====== Form Group ====== */
+.supCreate-form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
 }
 
-.form-group {
-    margin-bottom: 20px;
-    position: relative;
+.supCreate-form-group label {
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #333;
 }
 
-label {
-    display: block;
-    font-weight: 600;
-    color: #6E77EE; /* Accent Blue/Purple */
-    margin-bottom: 5px;
+.supCreate-form-group input,
+.supCreate-form-group textarea,
+.supCreate-form-group select {
+  padding: 8px 10px;
+  border: 1px solid #b7bac3; /* Neutral Gray */
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
 }
 
-input, select, textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #B7BAC3; /* Neutral Gray */
-    border-radius: 5px;
-    box-sizing: border-box;
-    font-size: 14px;
-    background-color: #F9FAF5; /* Off White */
-    color: #1A1A1A; /* Text */
+.supCreate-form-group input:focus,
+.supCreate-form-group textarea:focus,
+.supCreate-form-group select:focus {
+  border-color: #6e77ee; /* Accent Blue/Purple */
+  box-shadow: 0 0 4px rgba(110, 119, 238, 0.2);
 }
 
-textarea {
-    height: 100px;
-    resize: vertical;
+.supCreate-form-group textarea {
+  resize: vertical;
 }
 
-.product-row {
-    margin-bottom: 15px;
-    padding: 15px;
-    background: #E4E4E4; /* Light Gray */
-    border-radius: 5px;
-    position: relative;
+/* ====== Product Rows ====== */
+.supCreate-product-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  background: #e4e4e4; /* Light gray background for product row */
+  padding: 10px;
+  border-radius: 8px;
+  align-items: center;
 }
 
-.delete-product {
-    background: #6E77EE; /* Accent */
-    border: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    cursor: pointer;
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+.supCreate-product-row input {
+  flex: 1 1 120px;
 }
 
-.delete-product:hover {
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px rgba(110, 119, 238, 0.3);
+/* ====== Add/Delete Product Buttons ====== */
+.supCreate-add-product,
+.supCreate-delete-product {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  background: #6e77ee;
+  color: #fff;
+  transition: 0.2s ease;
 }
 
-.delete-product svg {
-    width: 12px;
-    height: 12px;
-    fill: #F9FAF5; /* White icon */
-    transition: transform 0.3s ease;
+.supCreate-add-product:hover,
+.supCreate-delete-product:hover {
+  background: #5a61d1;
 }
 
-.delete-product:hover svg {
-    transform: rotate(90deg);
+.supCreate-delete-product {
+  background: #b7bac3;
+  flex: 0 0 auto;
 }
 
-.add-product {
-    background-color: #6E77EE; /* Accent */
-    color: #F9FAF5;
-    padding: 10px 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
-    width: 100%;
-    transition: background-color 0.3s;
-    margin-bottom: 20px;
+.supCreate-delete-product:hover {
+  background: #9aa0ab;
 }
 
-.add-product:hover {
-    background-color: #565ED9; /* Darker accent */
+/* ====== Submit Button ====== */
+button[type="submit"] {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  background: #6e77ee;
+  color: #fff;
+  transition: 0.2s ease;
 }
 
-button {
-    background-color: #6E77EE; /* Accent */
-    color: #F9FAF5;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px;
-    width: 100%;
-    transition: background-color 0.3s;
+button[type="submit"]:hover {
+  background: #5a61d1;
 }
 
-button:hover {
-    background-color: #565ED9; /* Darker accent */
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+  .supCreate-product-row {
+    flex-direction: column;
+  }
+
+  .supCreate-product-row input {
+    flex: 1 1 100%;
+  }
 }

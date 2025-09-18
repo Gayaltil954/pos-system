@@ -2,7 +2,9 @@ const Supplier = require("../../Model/SupplierModel/SupplierModel");
 
 // Get all suppliers
 const getAllSuppliers = async (req, res, next) => {
+    
     try {
+        
         const suppliers = await Supplier.find();
         if (!suppliers || suppliers.length === 0) {
             return res.status(404).json({ message: "No suppliers found" });
@@ -16,6 +18,7 @@ const getAllSuppliers = async (req, res, next) => {
 
 // Add a new supplier
 const addSupplier = async (req, res, next) => {
+    
     const {
         supplierName,
         contactPerson,

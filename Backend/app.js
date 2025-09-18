@@ -1,6 +1,7 @@
 // app.js (Main Entry Point)
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require('cors');
 
 // ✅ Import all route modules
 const billingRoutes = require("./Routes/Billing/BillingRoutes");
@@ -10,6 +11,7 @@ const employeeRoutes = require("./Routes/Employee/EmployeeRoutes");
 const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
 
 const app = express();
+app.use(cors())
 
 // ✅ Middleware
 app.use(express.json());
