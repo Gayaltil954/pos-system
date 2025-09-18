@@ -155,7 +155,7 @@ const UpdateEmployee = () => {
             name="age"
             value={formData.age}
             onChange={handleChange}
-            min={0}
+            min={18}
             max={70}
             required
           />

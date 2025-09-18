@@ -55,8 +55,8 @@ const AddEmployee = () => {
       await axios.post("http://localhost:5000/employee", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+setMessage("Employee Added Successfully! Email sent to employee..!");
 
-      setMessage("✅ Employee Added Successfully!");
 
       // ✅ Reset form
       setFormData({
@@ -82,6 +82,7 @@ const AddEmployee = () => {
     }
   };
 
+  
   return (
     <div className="form-container">
       <h2 className="form-title">Add New Employee</h2>
@@ -171,7 +172,7 @@ const AddEmployee = () => {
             placeholder=""
             value={formData.age}
             onChange={handleChange}
-            min="0"
+            min="18"
             max="70"
             required
           />

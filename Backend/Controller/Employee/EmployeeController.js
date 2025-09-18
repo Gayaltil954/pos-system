@@ -1,5 +1,31 @@
 // Backend/Controller/Employee/EmployeeController.js
 const Employee = require("../../Model/Employee/EmployeeModel");
+const nodemailer = require("nodemailer");
+
+// Send Welcome Email
+const SendWelcomeEmail = async (employee) => {
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "your-email@gmail.com",       // your Gmail
+        pass: "your-email-password",  // your Gmail password or App Password if 2FA is enabled
+      },
+    });
+
+    const mailOptions = {
+      from: "your-email@gmail.com",
+      to: employee.email,
+      subject: "Welcome to the Company!",
+      text: `Hello ${employee.firstName},\n\nWelcome to the team! Your Employee ID is ${employee.Employee_ID}.\n\nRegards,\nCompany HR`,
+    };
+
+     await transporter.sendMail(mailOptions);
+    console.log("Email sent to:", employee.email);
+  } catch (error) {
+    console.error("Error sending email:", error);
+  }
+};
 
 // Get all employees
 const getAllEmployees = async (req, res) => {
@@ -39,6 +65,9 @@ const addEmployee = async (req, res) => {
     });
 
     await employee.save();
+    // Send welcome email (don't await, fire-and-forget)
+    SendWelcomeEmail(employee);
+
     return res.status(201).json({ employee });
   } catch (err) {
     console.error("Add employee error:", err);
