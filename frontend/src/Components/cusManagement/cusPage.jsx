@@ -17,14 +17,14 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
     loyaltyPoints: 0,
   });
   const [existingCustomer, setExistingCustomer] = useState(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (customer) {
       setExistingCustomer(customer);
       setFormData(customer);
       setPhone(customer.Cphone);
-      setError("");
+      setErrors({});
     }
   }, [customer]);
 
@@ -33,7 +33,7 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
     if (found) {
       setExistingCustomer(found);
       setFormData(found);
-      setError("");
+      setErrors({});
     } else {
       setExistingCustomer(null);
       setFormData({
@@ -42,20 +42,53 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
         Cphone: phone,
         loyaltyPoints: 0,
       });
-      setError("No customer found. You can add a new one.");
+      setErrors({ general: "No customer found. You can add a new one." });
     }
+  };
+
+  const validateForm = () => {
+    let newErrors = {};
+    const phoneRegex = /^0\d{9}$/; // must start with 0 and have 10 digits
+    const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+    const nameRegex = /^[A-Za-z\s]{3,}$/;
+
+    if (!nameRegex.test(formData.Cname)) {
+      newErrors.Cname = "Name must be at least 3 letters and contain only letters/spaces.";
+    }
+    if (!emailRegex.test(formData.Cemail)) {
+      newErrors.Cemail = "Please enter a valid email address.";
+    }
+    if (!phoneRegex.test(formData.Cphone)) {
+      newErrors.Cphone = "Phone must be 10 digits and start with 0.";
+    }
+    if (isNaN(formData.loyaltyPoints) || formData.loyaltyPoints < 0) {
+      newErrors.loyaltyPoints = "Loyalty points must be a positive number.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    // Number-only validation for phone and loyaltyPoints
+    if (name === "Cphone") {
+      const onlyNums = value.replace(/\D/g, "");
+      if (onlyNums.length <= 10) {
+        setFormData((prev) => ({ ...prev, [name]: onlyNums }));
+      }
+    } else if (name === "loyaltyPoints") {
+      if (value === "" || /^[0-9\b]+$/.test(value)) {
+        setFormData((prev) => ({ ...prev, [name]: value }));
+      }
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSave = async () => {
-    if (!formData.Cphone || !formData.Cname || !formData.Cemail) {
-      setError("Please fill in all required fields.");
-      return;
-    }
+    if (!validateForm()) return;
 
     try {
       if (existingCustomer) {
@@ -68,7 +101,7 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
       onClose();
     } catch (err) {
       console.error(err);
-      setError("Failed to save customer to server.");
+      setErrors({ general: "Failed to save customer to server." });
     }
   };
 
@@ -76,41 +109,72 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
     <div className="popup-overlay">
       <div className="popup-content">
         <h2>Customer Search</h2>
-        {error && <p className="error">{error}</p>}
+        {errors.general && <p className="error">{errors.general}</p>}
 
         <div className="search-row">
           <input
             type="text"
             placeholder="Enter phone number..."
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => {
+              const onlyNums = e.target.value.replace(/\D/g, "");
+              setPhone(onlyNums);
+            }}
+            maxLength={10}
+            inputMode="numeric"
           />
           <button onClick={handleSearch}>Search</button>
         </div>
 
         {(existingCustomer || phone) && (
           <div className="form-section">
+            {/* Name */}
             <input
               type="text"
               name="Cname"
               placeholder="Name"
               value={formData.Cname}
               onChange={handleChange}
+              required
             />
+            {errors.Cname && <span className="error">{errors.Cname}</span>}
+
+            {/* Email */}
             <input
               type="email"
               name="Cemail"
               placeholder="Email"
               value={formData.Cemail}
               onChange={handleChange}
+              required
             />
+            {errors.Cemail && <span className="error">{errors.Cemail}</span>}
+
+            {/* Phone */}
+            <input
+              type="text"
+              name="Cphone"
+              placeholder="Phone (10 digits, starts with 0)"
+              value={formData.Cphone}
+              onChange={handleChange}
+              required
+              maxLength={10}
+              inputMode="numeric"
+            />
+            {errors.Cphone && <span className="error">{errors.Cphone}</span>}
+
+            {/* Loyalty Points */}
             <input
               type="number"
               name="loyaltyPoints"
               placeholder="Loyalty Points"
               value={formData.loyaltyPoints}
               onChange={handleChange}
+              min={0}
+              step={1}
+              required
             />
+            {errors.loyaltyPoints && <span className="error">{errors.loyaltyPoints}</span>}
 
             <div className="popup-buttons">
               <button onClick={handleSave}>
@@ -179,15 +243,11 @@ const CusPage = () => {
     }
   };
 
-  // Download PDF
   const downloadPDF = () => {
     const doc = new jsPDF();
-
-    // Title
     doc.setFontSize(18);
     doc.text("Customer List", 14, 20);
 
-    // Table
     const tableColumn = ["Name", "Email", "Phone", "Loyalty Points"];
     const tableRows = [];
 
@@ -202,7 +262,6 @@ const CusPage = () => {
       startY: 30,
     });
 
-    // Save PDF
     doc.save("customers.pdf");
   };
 
