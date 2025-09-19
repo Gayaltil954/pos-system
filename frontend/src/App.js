@@ -16,7 +16,7 @@ import Account from './Components/EmployeeManagement/Account/Account.jsx';
 
 // ✅ Other Pages / Components
 import Login from './Components/login/Login.jsx';
-import Home from './pages/Home.jsx';  // First Home
+import Home from './pages/Home.jsx';
 import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
@@ -31,6 +31,10 @@ import SupplierRead from './Components/Supplier/SupplierRead.jsx';
 import CusPage from './Components/cusManagement/cusPage.jsx';
 import CusPopUp from './Components/cusManagement/cusPopUp.jsx';
 
+// ✅ Inventory Management
+import InventoryDashboard from './Components/inventory/InventoryDashboard.jsx';
+import InventoryCRUD from './Components/inventory/inventory-crud.jsx';
+import InventoryUpdate from './Components/inventory/inventory-update.jsx';
 
 function App() {
   return (
@@ -65,6 +69,11 @@ function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="account" element={<Account />} />
       </Route>
+
+      {/* 🔹 Inventory Management */}
+      <Route path="/inventory" element={<InventoryDashboard />} />
+      <Route path="/inventory/crud" element={<InventoryCRUD />} />
+      <Route path="/inventory/update/:id" element={<InventoryUpdate />} />
     </Routes>
   );
 }
