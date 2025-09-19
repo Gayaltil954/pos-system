@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
-import './Payment.css';
+import './payment.css';
 
 const Payment = () => {
   const location = useLocation();
