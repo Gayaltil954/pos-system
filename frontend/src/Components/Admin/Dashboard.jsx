@@ -11,7 +11,7 @@ export default function Dashboard() {
           <a href="#" className="admin-active">🏠 Dashboard</a>
           <a href="/supplier-dashboard">📦 Suppliers</a>
           <a href="/customers">👥 Customers</a>
-          <a href="#">📊 Inventory</a>
+          <a href="/inventory">📊 Inventory</a>
           <a href="/employee">👔 Employees</a>
           <a href="#">💳 Payments</a>
           <a href="#">🔄 Transactions</a>
