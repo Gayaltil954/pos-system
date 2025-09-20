@@ -1,9 +1,9 @@
 /* Container */
-.view-employee-container {
+.ViewEmployee-container {
   max-width: 1200px;
-  margin: 40px auto; /* center horizontally */
+  margin: 40px auto;
   padding: 20px;
-  background-color: #fdfdfd;
+  background-color: #fefefe;
   border-radius: 15px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
@@ -11,60 +11,60 @@
 }
 
 /* Heading */
-.view-employee-container h2 {
-  color: #2c3e50;
+.ViewEmployee-container h2 {
+  color: #134e4a; /* Deep Teal */
   margin-bottom: 25px;
   font-size: 28px;
   font-weight: 700;
 }
 
 /* Employee Table */
-.employee-table {
+.ViewEmployee-table {
   width: 100%;
   border-collapse: collapse;
   margin: 0 auto;
-  background-color: #fff;
+  background-color: #ffffff;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
-.employee-table th,
-.employee-table td {
+.ViewEmployee-table th,
+.ViewEmployee-table td {
   padding: 12px 15px;
   text-align: center;
   border-bottom: 1px solid #ddd;
 }
 
-.employee-table th {
-  background-color: #3498db;
-  color: white;
+.ViewEmployee-table th {
+  background-color: #14b8a6; /* Teal */
+  color: #ffffff;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.employee-table tbody tr:nth-child(even) {
-  background-color: #f9f9f9;
+.ViewEmployee-table tbody tr:nth-child(even) {
+  background-color: #f9fafb;
 }
 
-.employee-table tbody tr:hover {
-  background-color: #e8f1fc;
+.ViewEmployee-table tbody tr:hover {
+  background-color: #ecfdf5; /* light mint */
   transition: 0.3s;
 }
 
 /* Employee Photo */
-.employee-photo {
+.ViewEmployee-photo {
   width: 60px;
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #3498db;
+  border: 2px solid #14b8a6;
 }
 
 /* Buttons */
-.update-btn,
-.delete-btn {
+.ViewEmployee-updateBtn,
+.ViewEmployee-deleteBtn {
   padding: 6px 12px;
   border: none;
   border-radius: 6px;
@@ -74,46 +74,46 @@
   transition: 0.3s;
 }
 
-.update-btn {
-  background-color: #3498db;
+.ViewEmployee-updateBtn {
+  background-color: #14b8a6; /* teal */
   color: #fff;
   margin-right: 5px;
 }
 
-.update-btn:hover {
-  background-color: #217dbb;
+.ViewEmployee-updateBtn:hover {
+  background-color: #0f766e; /* darker teal */
 }
 
-.delete-btn {
-  background-color: #e74c3c;
+.ViewEmployee-deleteBtn {
+  background-color: #f97316; /* orange */
   color: #fff;
 }
 
-.delete-btn:hover {
-  background-color: #c0392b;
+.ViewEmployee-deleteBtn:hover {
+  background-color: #c2410c; /* darker orange */
 }
 
 /* Error message */
-.error {
-  color: #e74c3c;
+.ViewEmployee-error {
+  color: #dc2626; /* red */
   font-weight: bold;
   margin: 15px 0;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .employee-table th,
-  .employee-table td {
+  .ViewEmployee-table th,
+  .ViewEmployee-table td {
     padding: 10px 8px;
   }
 
-  .employee-photo {
+  .ViewEmployee-photo {
     width: 50px;
     height: 50px;
   }
 
-  .update-btn,
-  .delete-btn {
+  .ViewEmployee-updateBtn,
+  .ViewEmployee-deleteBtn {
     padding: 5px 10px;
     font-size: 12px;
   }

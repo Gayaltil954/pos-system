@@ -4,6 +4,7 @@ import "./cusPage.css";
 import "./cusPopUp.css";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { useNavigate } from "react-router-dom";
 
 const API_URL = "http://localhost:5000/customers";
 const API_URL_ADD = "http://localhost:5000/customers/addCustomer";
@@ -13,6 +14,7 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
   const [formData, setFormData] = useState({
     Cname: "",
     Cemail: "",
+    confirmEmail: "",
     Cphone: "",
     loyaltyPoints: 0,
   });
@@ -22,7 +24,7 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
   useEffect(() => {
     if (customer) {
       setExistingCustomer(customer);
-      setFormData(customer);
+      setFormData({ ...customer, confirmEmail: customer.Cemail });
       setPhone(customer.Cphone);
       setErrors({});
     }
@@ -32,13 +34,14 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
     const found = customers.find((c) => c.Cphone === phone);
     if (found) {
       setExistingCustomer(found);
-      setFormData(found);
+      setFormData({ ...found, confirmEmail: found.Cemail });
       setErrors({});
     } else {
       setExistingCustomer(null);
       setFormData({
         Cname: "",
         Cemail: "",
+        confirmEmail: "",
         Cphone: phone,
         loyaltyPoints: 0,
       });
@@ -48,19 +51,42 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
 
   const validateForm = () => {
     let newErrors = {};
-    const phoneRegex = /^0\d{9}$/; // must start with 0 and have 10 digits
+    const phoneRegex = /^0\d{9}$/;
     const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
     const nameRegex = /^[A-Za-z\s]{3,}$/;
 
     if (!nameRegex.test(formData.Cname)) {
       newErrors.Cname = "Name must be at least 3 letters and contain only letters/spaces.";
     }
+
     if (!emailRegex.test(formData.Cemail)) {
       newErrors.Cemail = "Please enter a valid email address.";
+    } else {
+      const duplicateEmail = customers.find(
+        (c) =>
+          c.Cemail.toLowerCase() === formData.Cemail.toLowerCase() &&
+          c._id !== formData._id
+      );
+      if (duplicateEmail) {
+        newErrors.Cemail = "This email is already registered with another customer.";
+      }
     }
+
+    if (formData.Cemail !== formData.confirmEmail) {
+      newErrors.confirmEmail = "Emails do not match.";
+    }
+
     if (!phoneRegex.test(formData.Cphone)) {
       newErrors.Cphone = "Phone must be 10 digits and start with 0.";
+    } else {
+      const duplicatePhone = customers.find(
+        (c) => c.Cphone === formData.Cphone && c._id !== formData._id
+      );
+      if (duplicatePhone) {
+        newErrors.Cphone = "This phone number is already registered with another customer.";
+      }
     }
+
     if (isNaN(formData.loyaltyPoints) || formData.loyaltyPoints < 0) {
       newErrors.loyaltyPoints = "Loyalty points must be a positive number.";
     }
@@ -72,7 +98,6 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // Number-only validation for phone and loyaltyPoints
     if (name === "Cphone") {
       const onlyNums = value.replace(/\D/g, "");
       if (onlyNums.length <= 10) {
@@ -128,7 +153,6 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
 
         {(existingCustomer || phone) && (
           <div className="form-section">
-            {/* Name */}
             <input
               type="text"
               name="Cname"
@@ -139,7 +163,6 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
             />
             {errors.Cname && <span className="error">{errors.Cname}</span>}
 
-            {/* Email */}
             <input
               type="email"
               name="Cemail"
@@ -150,7 +173,16 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
             />
             {errors.Cemail && <span className="error">{errors.Cemail}</span>}
 
-            {/* Phone */}
+            <input
+              type="email"
+              name="confirmEmail"
+              placeholder="Confirm Email"
+              value={formData.confirmEmail}
+              onChange={handleChange}
+              required
+            />
+            {errors.confirmEmail && <span className="error">{errors.confirmEmail}</span>}
+
             <input
               type="text"
               name="Cphone"
@@ -163,7 +195,6 @@ const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClos
             />
             {errors.Cphone && <span className="error">{errors.Cphone}</span>}
 
-            {/* Loyalty Points */}
             <input
               type="number"
               name="loyaltyPoints"
@@ -197,6 +228,7 @@ const CusPage = () => {
   const [error, setError] = useState("");
   const [showPopup, setShowPopup] = useState(true);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const navigate = useNavigate();
 
   const demoCustomers = [
     { _id: "1", Cname: "John Doe", Cemail: "john@example.com", Cphone: "0771234567", loyaltyPoints: 150 },
@@ -334,6 +366,16 @@ const CusPage = () => {
         </table>
         <button onClick={downloadPDF} className="download-btn">
           Download PDF
+        </button>
+      </div>
+
+      {/* ✅ Fixed bottom buttons */}
+      <div className="cus-bottom-buttons">
+        <button onClick={() => navigate(-1)} className="cus-back-btn">
+          ⬅ Back
+        </button>
+        <button onClick={() => navigate("/dashboard")} className="cus-dashboard-btn">
+          📊 Dashboard
         </button>
       </div>
     </div>

@@ -7,7 +7,7 @@ import "./UpdateEmployee.css";
 const BASE = "http://localhost:5000";
 
 const UpdateEmployee = () => {
-  const { id } = useParams(); // get employee ID from route
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -24,7 +24,6 @@ const UpdateEmployee = () => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
-  // Fetch existing employee data
   useEffect(() => {
     const fetchEmployee = async () => {
       try {
@@ -38,7 +37,7 @@ const UpdateEmployee = () => {
           Employee_ID: emp.Employee_ID,
           age: emp.age,
           address: emp.address,
-          Add_Image: null, // initial image upload empty
+          Add_Image: null,
         });
         setLoading(false);
       } catch (err) {
@@ -50,7 +49,6 @@ const UpdateEmployee = () => {
     fetchEmployee();
   }, [id]);
 
-  // Handle input change
   const handleChange = (e) => {
     if (e.target.name === "Add_Image") {
       setFormData({ ...formData, Add_Image: e.target.files[0] });
@@ -59,7 +57,6 @@ const UpdateEmployee = () => {
     }
   };
 
-  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -69,13 +66,11 @@ const UpdateEmployee = () => {
       });
 
       await axios.put(`${BASE}/employee/${id}`, data, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       setMessage("✅ Employee updated successfully!");
-      setTimeout(() => navigate("/ViewEmployee"), 1500);
+      setTimeout(() => navigate("/employee/viewemployee"), 1500);
     } catch (err) {
       console.error(err);
       setMessage(
@@ -88,11 +83,12 @@ const UpdateEmployee = () => {
   if (loading) return <p>Loading employee data...</p>;
 
   return (
-    <div className="update-employee-container">
-      <h2>Update Employee</h2>
-      {message && <p className="form-message">{message}</p>}
-      <form onSubmit={handleSubmit} className="update-employee-form">
-        <div className="form-group">
+    <div className="UpdateEmployee-container">
+      <h2 className="UpdateEmployee-title">Update Employee</h2>
+      {message && <p className="UpdateEmployee-message">{message}</p>}
+
+      <form onSubmit={handleSubmit} className="UpdateEmployee-form">
+        <div className="UpdateEmployee-form-group">
           <label>First Name</label>
           <input
             type="text"
@@ -103,7 +99,7 @@ const UpdateEmployee = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className="UpdateEmployee-form-group">
           <label>Last Name</label>
           <input
             type="text"
@@ -114,7 +110,7 @@ const UpdateEmployee = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className="UpdateEmployee-form-group">
           <label>Email</label>
           <input
             type="email"
@@ -125,7 +121,7 @@ const UpdateEmployee = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className="UpdateEmployee-form-group">
           <label>Position</label>
           <select
             name="position"
@@ -148,7 +144,7 @@ const UpdateEmployee = () => {
           </select>
         </div>
 
-        <div className="form-group">
+        <div className="UpdateEmployee-form-group">
           <label>Age</label>
           <input
             type="number"
@@ -161,7 +157,7 @@ const UpdateEmployee = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className="UpdateEmployee-form-group">
           <label>Address</label>
           <textarea
             name="address"
@@ -171,7 +167,7 @@ const UpdateEmployee = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className="UpdateEmployee-form-group">
           <label>Upload New Image</label>
           <input
             type="file"
@@ -181,7 +177,7 @@ const UpdateEmployee = () => {
           />
         </div>
 
-        <button type="submit" className="btn-submit">
+        <button type="submit" className="UpdateEmployee-btn">
           Update Employee
         </button>
       </form>

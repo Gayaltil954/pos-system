@@ -1,7 +1,7 @@
 // frontend/src/Components/EmployeeManagement/AddEmployee.jsx
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom"; // ✅ Import navigate hook
+import { useNavigate } from "react-router-dom";
 import "./AddEmployee.css";
 
 const AddEmployee = () => {
@@ -17,16 +17,15 @@ const AddEmployee = () => {
   });
 
   const [message, setMessage] = useState("");
-  const navigate = useNavigate(); // ✅ Initialize navigate
+  const navigate = useNavigate();
 
   // Generate random 4-digit number
   const generateEmployeeID = () => {
-    const randomNum = Math.floor(1000 + Math.random() * 9000); // 1000–9999
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
     return `EM${randomNum}`;
   };
 
   useEffect(() => {
-    // Auto-generate Employee ID when component loads
     setFormData((prev) => ({ ...prev, Employee_ID: generateEmployeeID() }));
   }, []);
 
@@ -41,7 +40,6 @@ const AddEmployee = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // ✅ MUST: send multipart/form-data
       const data = new FormData();
       data.append("firstName", formData.firstName);
       data.append("lastName", formData.lastName);
@@ -55,25 +53,21 @@ const AddEmployee = () => {
       await axios.post("http://localhost:5000/employee", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-setMessage("Employee Added Successfully! Email sent to employee..!");
 
+      setMessage("✅ Employee Added Successfully! Email sent to employee..!");
 
-      // ✅ Reset form
       setFormData({
         firstName: "",
         lastName: "",
         email: "",
         position: "",
-        Employee_ID: generateEmployeeID(), // regenerate new ID
+        Employee_ID: generateEmployeeID(),
         age: "",
         address: "",
         Add_Image: null,
       });
 
-      // ✅ Navigate after success
-     
-        navigate("/viewemployee");
-      
+      navigate("/viewemployee");
     } catch (error) {
       setMessage(
         "❌ Failed to add employee: " +
@@ -82,59 +76,54 @@ setMessage("Employee Added Successfully! Email sent to employee..!");
     }
   };
 
-  
   return (
-    <div className="form-container">
-      <h2 className="form-title">Add New Employee</h2>
-      {message && <p className="form-message">{message}</p>}
+    <div className="AddEmployee-container">
+      <h2 className="AddEmployee-title">Add New Employee</h2>
+      {message && <p className="AddEmployee-message">{message}</p>}
 
       <form
         onSubmit={handleSubmit}
-        className="employee-form"
+        className="AddEmployee-form"
         encType="multipart/form-data"
       >
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>First Name</label>
           <input
             type="text"
             name="firstName"
             value={formData.firstName}
-            placeholder=""
             onChange={handleChange}
             required
           />
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Last Name</label>
           <input
             type="text"
             name="lastName"
             value={formData.lastName}
-            placeholder=""
             onChange={handleChange}
             required
           />
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Email</label>
           <input
             type="email"
             name="email"
             value={formData.email}
-            placeholder=""
             onChange={handleChange}
             required
           />
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Position</label>
           <select
             name="position"
             value={formData.position}
-            placeholder=""
             onChange={handleChange}
             required
           >
@@ -153,23 +142,16 @@ setMessage("Employee Added Successfully! Email sent to employee..!");
           </select>
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Employee ID</label>
-          <input
-            type="text"
-            name="Employee_ID"
-            value={formData.Employee_ID}
-            placeholder=""
-            readOnly
-          />
+          <input type="text" name="Employee_ID" value={formData.Employee_ID} readOnly />
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Age</label>
           <input
             type="number"
             name="age"
-            placeholder=""
             value={formData.age}
             onChange={handleChange}
             min="18"
@@ -178,30 +160,28 @@ setMessage("Employee Added Successfully! Email sent to employee..!");
           />
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Address</label>
           <textarea
             name="address"
-            placeholder=""
             value={formData.address}
             onChange={handleChange}
             required
           />
         </div>
 
-        <div className="form-group">
+        <div className="AddEmployee-group">
           <label>Upload Image</label>
           <input
             type="file"
             name="Add_Image"
-            placeholder=""
             onChange={handleChange}
             accept="image/*"
             required
           />
         </div>
 
-        <button type="submit" className="btn-submit">
+        <button type="submit" className="AddEmployee-btn">
           Add Employee
         </button>
       </form>

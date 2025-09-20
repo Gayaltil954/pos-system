@@ -2,15 +2,15 @@
 .sidebar {
   height: 100vh;
   width: 250px;
-  background-color: #1e1e2f;
-  color: #ffffff;
+  background-color: #1E5B66; /* Deep Teal */
+  color: #F5DDCA; /* Light Sand text */
   display: flex;
   flex-direction: column;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.25);
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 100; /* ensures sidebar stays above content */
+  z-index: 100;
 }
 
 /* Header */
@@ -18,8 +18,10 @@
   font-size: 22px;
   font-weight: bold;
   padding: 20px;
-  border-bottom: 1px solid #333;
+  border-bottom: 3px solid #F4A300; /* Bright Orange accent */
   text-align: center;
+  background-color: #8ED1D4; /* Light Aqua header */
+  color: #1E5B66; /* Deep Teal text */
 }
 
 /* Navigation */
@@ -38,25 +40,27 @@
   gap: 12px;
   padding: 12px 15px;
   text-decoration: none;
-  color: #ddd;
+  color: #F5DDCA; /* Light Sand text */
   border-radius: 8px;
   transition: all 0.3s ease;
 }
 
 .sidebar-link:hover {
-  background-color: #33334d;
+  background-color: #F4A300; /* Bright Orange hover */
   color: #fff;
   transform: translateX(5px);
 }
 
 /* Active link highlight */
 .sidebar-link.active {
-  background-color: #4a4a6a;
-  color: #fff;
+  background-color: #FFD06F; /* Soft Yellow active */
+  color: #1E5B66; /* Deep Teal text */
+  font-weight: bold;
 }
 
+/* Account link pinned to bottom */
 .Account {
-  margin-top: auto; /* Push to bottom */
-  border-top: 3px solid #ffffff;
+  margin-top: auto;
+  border-top: 3px solid #D1A380; /* Warm Beige divider */
   padding-top: 15px;
 }

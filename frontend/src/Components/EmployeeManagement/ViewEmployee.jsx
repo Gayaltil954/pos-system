@@ -26,7 +26,6 @@ const ViewEmployee = () => {
     }
   };
 
-  // Delete Employee
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this employee?")) return;
     try {
@@ -38,12 +37,10 @@ const ViewEmployee = () => {
     }
   };
 
-  // Redirect to Update Page
   const handleUpdate = (id) => {
     window.location.href = `/update-employee/${id}`;
   };
 
-  // Ensure img src is absolute URL
   const getImageSrc = (imgPath) => {
     if (!imgPath) return "";
     if (imgPath.startsWith("http://") || imgPath.startsWith("https://")) return imgPath;
@@ -51,13 +48,13 @@ const ViewEmployee = () => {
   };
 
   return (
-    <div className="view-employee-container">
+    <div className="ViewEmployee-container">
       <h2>Employee List</h2>
       {loading && <p>Loading employees...</p>}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="ViewEmployee-error">{error}</p>}
       {!loading && !error && employees.length === 0 && <p>No employees found.</p>}
       {!loading && !error && employees.length > 0 && (
-        <table className="employee-table">
+        <table className="ViewEmployee-table">
           <thead>
             <tr>
               <th>Employee ID</th>
@@ -79,7 +76,7 @@ const ViewEmployee = () => {
                     <img
                       src={getImageSrc(emp.Add_Image)}
                       alt={emp.firstName}
-                      className="employee-photo"
+                      className="ViewEmployee-photo"
                     />
                   ) : (
                     "No Photo"
@@ -92,13 +89,13 @@ const ViewEmployee = () => {
                 <td>{emp.address}</td>
                 <td>
                   <button
-                    className="update-btn"
+                    className="ViewEmployee-updateBtn"
                     onClick={() => handleUpdate(emp._id)}
                   >
                     Update
                   </button>
                   <button
-                    className="delete-btn"
+                    className="ViewEmployee-deleteBtn"
                     onClick={() => handleDelete(emp._id)}
                   >
                     Delete

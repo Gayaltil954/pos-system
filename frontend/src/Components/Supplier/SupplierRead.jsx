@@ -8,9 +8,8 @@ export default function SupplierRead() {
   const [editValues, setEditValues] = useState({});
   const [alert, setAlert] = useState({ show: false, message: "", type: "" });
 
-  const API_URL = "http://localhost:5000/suppliers"; // Replace with your backend URL
+  const API_URL = "http://localhost:5000/suppliers";
 
-  // Fetch suppliers from backend
   useEffect(() => {
     axios
       .get(API_URL)
@@ -18,27 +17,20 @@ export default function SupplierRead() {
       .catch((err) => console.error(err));
   }, []);
 
-  // Temporary popup alert
   const showAlertMessage = (message, type) => {
     setAlert({ show: true, message, type });
     setTimeout(() => setAlert({ show: false, message: "", type: "" }), 2000);
   };
 
-  // Edit row
   const handleEdit = (row) => {
-    setEditRow(row._id); // Use backend _id
+    setEditRow(row._id);
     setEditValues({ ...row });
   };
 
-  // Handle input changes
   const handleChange = (field, value) => {
-    setEditValues((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setEditValues((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Save changes (Update supplier in backend)
   const handleSave = async (id) => {
     try {
       const res = await axios.put(`${API_URL}/${id}`, editValues);
@@ -53,7 +45,6 @@ export default function SupplierRead() {
     }
   };
 
-  // Delete supplier (backend + frontend)
   const handleDelete = async (id) => {
     try {
       await axios.delete(`${API_URL}/${id}`);
@@ -66,15 +57,19 @@ export default function SupplierRead() {
   };
 
   return (
-    <div className="inventory-card">
-      {alert.show && <div className={`popup-alert ${alert.type}`}>{alert.message}</div>}
+    <div className="SupplierRead-card">
+      {alert.show && (
+        <div className={`SupplierRead-popupAlert ${alert.type}`}>
+          {alert.message}
+        </div>
+      )}
 
-      <div className="inventory-header">
+      <div className="SupplierRead-header">
         <h2>📦 Supplier Records</h2>
       </div>
 
-      <div className="table-wrapper">
-        <table className="inventory-table">
+      <div className="SupplierRead-tableWrapper">
+        <table className="SupplierRead-table">
           <thead>
             <tr>
               <th>Supplier</th>
@@ -98,7 +93,9 @@ export default function SupplierRead() {
                       <input
                         type="text"
                         value={editValues.supplierName}
-                        onChange={(e) => handleChange("supplierName", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("supplierName", e.target.value)
+                        }
                       />
                     ) : (
                       <strong>{item.supplierName}</strong>
@@ -111,7 +108,9 @@ export default function SupplierRead() {
                       <input
                         type="text"
                         value={editValues.contactPerson || ""}
-                        onChange={(e) => handleChange("contactPerson", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("contactPerson", e.target.value)
+                        }
                       />
                     ) : (
                       item.contactPerson
@@ -124,7 +123,9 @@ export default function SupplierRead() {
                       <input
                         type="text"
                         value={editValues.phoneNumber}
-                        onChange={(e) => handleChange("phoneNumber", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("phoneNumber", e.target.value)
+                        }
                       />
                     ) : (
                       item.phoneNumber
@@ -150,7 +151,9 @@ export default function SupplierRead() {
                       <input
                         type="text"
                         value={editValues.paymentTerms}
-                        onChange={(e) => handleChange("paymentTerms", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("paymentTerms", e.target.value)
+                        }
                       />
                     ) : (
                       item.paymentTerms
@@ -163,7 +166,9 @@ export default function SupplierRead() {
                       <input
                         type="number"
                         value={editValues.accountBalance}
-                        onChange={(e) => handleChange("accountBalance", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("accountBalance", e.target.value)
+                        }
                       />
                     ) : (
                       `Rs. ${item.accountBalance.toFixed(2)}`
@@ -182,8 +187,10 @@ export default function SupplierRead() {
                       </select>
                     ) : (
                       <span
-                        className={`status-badge ${
-                          item.status === "Active" ? "delivered" : "pending"
+                        className={`SupplierRead-statusBadge ${
+                          item.status === "Active"
+                            ? "delivered"
+                            : "pending"
                         }`}
                       >
                         {item.status}
@@ -196,8 +203,8 @@ export default function SupplierRead() {
                     <ul>
                       {item.productsSupplied.map((p, i) => (
                         <li key={i}>
-                          {p.productName} ({p.quantitySupplied} × Rs.{p.unitPrice}) ={" "}
-                          <strong>Rs.{p.totalAmount.toFixed(2)}</strong>
+                          {p.productName} ({p.quantitySupplied} × Rs.
+                          {p.unitPrice}) = <strong>Rs.{p.totalAmount.toFixed(2)}</strong>
                         </li>
                       ))}
                     </ul>
@@ -207,19 +214,31 @@ export default function SupplierRead() {
                   <td>
                     {editRow === item._id ? (
                       <>
-                        <button className="btn-action edit" onClick={() => handleSave(item._id)}>
+                        <button
+                          className="SupplierRead-btn edit"
+                          onClick={() => handleSave(item._id)}
+                        >
                           ✅ Save
                         </button>
-                        <button className="btn-action delete" onClick={() => setEditRow(null)}>
+                        <button
+                          className="SupplierRead-btn delete"
+                          onClick={() => setEditRow(null)}
+                        >
                           ❌ Cancel
                         </button>
                       </>
                     ) : (
                       <>
-                        <button className="btn-action edit" onClick={() => handleEdit(item)}>
+                        <button
+                          className="SupplierRead-btn edit"
+                          onClick={() => handleEdit(item)}
+                        >
                           ✏️ Edit
                         </button>
-                        <button className="btn-action delete" onClick={() => handleDelete(item._id)}>
+                        <button
+                          className="SupplierRead-btn delete"
+                          onClick={() => handleDelete(item._id)}
+                        >
                           🗑️ Delete
                         </button>
                       </>
@@ -229,7 +248,7 @@ export default function SupplierRead() {
               ))
             ) : (
               <tr>
-                <td colSpan="9" className="no-data">
+                <td colSpan="9" className="SupplierRead-noData">
                   No suppliers found ☹️
                 </td>
               </tr>

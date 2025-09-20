@@ -6,9 +6,9 @@ import "./DashboardLayout.css";
 
 function DashboardLayout() {
   return (
-    <div className="dashboard-layout">
+    <div className="DashboardLayout-container">
       <Sidebar />
-      <main className="dashboard-content">
+      <main className="DashboardLayout-content">
         <Outlet />
       </main>
     </div>

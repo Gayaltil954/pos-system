@@ -23,27 +23,27 @@ const Sidebar = () => {
           <span>Dashboard</span>
         </NavLink>
 
-        <NavLink to="/add-employee" className="sidebar-link">
+        <NavLink to="/employee/add-employee" className="sidebar-link">
           <UserPlus size={20} />
           <span>Add Employee</span>
         </NavLink>
 
-        <NavLink to="/viewemployee" className="sidebar-link">
+        <NavLink to="/employee/viewemployee" className="sidebar-link">
           <Users size={20} />
           <span>View Employees</span>
         </NavLink>
 
-        <NavLink to="/attendance-status" className="sidebar-link">
+        <NavLink to="/employee/attendance-status" className="sidebar-link">
           <CheckSquare size={20} />
           <span>Attendance Status</span>
         </NavLink>
 
-        <NavLink to="/salary" className="sidebar-link">
+        <NavLink to="/employee/salary" className="sidebar-link">
           <Wallet size={20} />
           <span>Salary</span>
         </NavLink>
 
-        <NavLink to="/reports" className="sidebar-link">
+        <NavLink to="/employee/reports" className="sidebar-link">
           <BarChart2 size={20} />
           <span>Reports</span>
         </NavLink>

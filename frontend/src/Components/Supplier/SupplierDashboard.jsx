@@ -1,21 +1,19 @@
-import React, { useEffect, useState } from "react"
-import "./SupplierDashboard.css"
-import jsPDF from "jspdf"
-import "jspdf-autotable"
-
+import React, { useEffect, useState } from "react";
+import "./SupplierDashboard.css";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
 
 function SupplierDashboard() {
   const [data, setData] = useState({
     suppliers: [],
     supplies: [],
-  })
+  });
 
-  const [searchQuery, setSearchQuery] = useState("") // 🔍 Search state
-  const [alerts, setAlerts] = useState([]) // ⚠️ Alerts
-  const [healthScores, setHealthScores] = useState({}) // ❤️ Supplier health
+  const [searchQuery, setSearchQuery] = useState(""); // 🔍 Search state
+  const [alerts, setAlerts] = useState([]); // ⚠️ Alerts
+  const [healthScores, setHealthScores] = useState({}); // ❤️ Supplier health
 
   useEffect(() => {
-    // Demo data (replace with API later)
     const demoData = {
       suppliers: [
         { id: 1, name: "Fresh Coffee Co.", status: "Active", balance: 2200, volume: 150 },
@@ -41,38 +39,33 @@ function SupplierDashboard() {
         { id: 9, supplierName: "Choco Delight", date: "2025-09-02", product: "Chocolate Syrup", amount: 800, status: "Delayed" },
         { id: 10, supplierName: "Cafe Essentials Ltd", date: "2025-09-03", product: "Disposable Cups", amount: 1000, status: "Delivered" },
       ],
-    }
+    };
 
-    setData(demoData)
+    setData(demoData);
 
-    // ✅ Generate alerts
     const supplierAlerts = demoData.supplies
       .filter((s) => s.status !== "Delivered")
-      .map((s) => `⚠️ ${s.supplierName} has a supply marked as ${s.status}`)
-    setAlerts(supplierAlerts)
+      .map((s) => `⚠️ ${s.supplierName} has a supply marked as ${s.status}`);
+    setAlerts(supplierAlerts);
 
-    // ✅ Calculate health scores
-    const scores = {}
+    const scores = {};
     demoData.suppliers.forEach((s) => {
-      let score = 100
-      if (s.status === "Inactive") score -= 30
-      if (s.balance > 1500) score -= 20
-      if (s.volume < 100) score -= 10
-      scores[s.id] = Math.max(score, 0)
-    })
-    setHealthScores(scores)
-  }, [])
+      let score = 100;
+      if (s.status === "Inactive") score -= 30;
+      if (s.balance > 1500) score -= 20;
+      if (s.volume < 100) score -= 10;
+      scores[s.id] = Math.max(score, 0);
+    });
+    setHealthScores(scores);
+  }, []);
 
-  // === 🔍 Smart Search with Insights ===
   const getSearchResults = () => {
-    const search = searchQuery.toLowerCase()
-    if (!search) return { suppliers: data.suppliers, supplies: data.supplies, insights: [] }
+    const search = searchQuery.toLowerCase();
+    if (!search) return { suppliers: data.suppliers, supplies: data.supplies, insights: [] };
 
     const matchedSuppliers = data.suppliers.filter(
-      (s) =>
-        s.name.toLowerCase().includes(search) ||
-        s.status.toLowerCase().includes(search)
-    )
+      (s) => s.name.toLowerCase().includes(search) || s.status.toLowerCase().includes(search)
+    );
 
     const matchedSupplies = data.supplies.filter(
       (s) =>
@@ -80,260 +73,252 @@ function SupplierDashboard() {
         s.product.toLowerCase().includes(search) ||
         s.status.toLowerCase().includes(search) ||
         s.date.includes(search)
-    )
+    );
 
-    // 🔮 Generate smart insights
-    const insights = []
+    const insights = [];
     if (matchedSupplies.some((s) => s.status === "Pending")) {
-      insights.push(`⚠️ ${matchedSupplies.filter((s) => s.status === "Pending").length} pending deliveries found`)
+      insights.push(`⚠️ ${matchedSupplies.filter((s) => s.status === "Pending").length} pending deliveries found`);
     }
     if (matchedSupplies.some((s) => s.status === "Delayed")) {
-      insights.push(`⏳ ${matchedSupplies.filter((s) => s.status === "Delayed").length} delayed supplies`)
+      insights.push(`⏳ ${matchedSupplies.filter((s) => s.status === "Delayed").length} delayed supplies`);
     }
     if (matchedSuppliers.some((s) => s.status === "Inactive")) {
-      insights.push(`❌ ${matchedSuppliers.filter((s) => s.status === "Inactive").length} inactive suppliers`)
+      insights.push(`❌ ${matchedSuppliers.filter((s) => s.status === "Inactive").length} inactive suppliers`);
     }
     if (matchedSuppliers.length === 0 && matchedSupplies.length === 0) {
-      insights.push("🔍 No matches found")
+      insights.push("🔍 No matches found");
     }
 
-    return { suppliers: matchedSuppliers, supplies: matchedSupplies, insights }
-  }
+    return { suppliers: matchedSuppliers, supplies: matchedSupplies, insights };
+  };
 
-  const results = getSearchResults()
+  const results = getSearchResults();
 
-  // === PDF GENERATION ===
-const generateSupplierReport = () => {
-  const doc = new jsPDF()
-  doc.text("Supplier Report", 14, 20)
-  doc.autoTable({
-    head: [["Supplier", "Status", "Balance", "Volume", "Health"]],
-    body: data.suppliers.map((s) => [
-      s.name,
-      s.status,
-      `$${s.balance}`,
-      s.volume,
-      `${healthScores[s.id]}%`,
-    ]),
-    startY: 30,
-  })
-  doc.save("supplier_report.pdf")
-}
+  const generateSupplierReport = () => {
+    const doc = new jsPDF();
+    doc.text("Supplier Report", 14, 20);
+    doc.autoTable({
+      head: [["Supplier", "Status", "Balance", "Volume", "Health"]],
+      body: data.suppliers.map((s) => [s.name, s.status, `$${s.balance}`, s.volume, `${healthScores[s.id]}%`]),
+      startY: 30,
+    });
+    doc.save("supplier_report.pdf");
+  };
 
-const generateOverviewReport = () => {
-  const doc = new jsPDF()
-  doc.text("Supplier Overview", 14, 20)
-  doc.text(`Total Suppliers: ${data.suppliers.length}`, 14, 40)
-  doc.text(
-    `Active Suppliers: ${data.suppliers.filter((s) => s.status === "Active").length}`,
-    14,
-    50
-  )
-  doc.text(
-    `Outstanding Balance: $${data.suppliers.reduce((sum, s) => sum + s.balance, 0)}`,
-    14,
-    60
-  )
-  doc.text(`Last Delivery: ${data.supplies[0]?.date || "N/A"}`, 14, 70)
-  doc.save("overview_report.pdf")
-}
-
+  const generateOverviewReport = () => {
+    const doc = new jsPDF();
+    doc.text("Supplier Overview", 14, 20);
+    doc.text(`Total Suppliers: ${data.suppliers.length}`, 14, 40);
+    doc.text(`Active Suppliers: ${data.suppliers.filter((s) => s.status === "Active").length}`, 14, 50);
+    doc.text(`Outstanding Balance: $${data.suppliers.reduce((sum, s) => sum + s.balance, 0)}`, 14, 60);
+    doc.text(`Last Delivery: ${data.supplies[0]?.date || "N/A"}`, 14, 70);
+    doc.save("overview_report.pdf");
+  };
 
   return (
-    <div className="supplier-dashboard">
-     {/* Header */}
-<header className="dashboard-header">
-  <div className="header-left">
-    
-    <h2 className="dashboard-title">Supplier Management Dashboard</h2>
-  </div>
- 
-</header>
+    <div className="SupplierDashboard-container">
+      {/* Sidebar */}
+      <aside className="SupplierDashboard-sidebar">
+        <h2 className="SupplierDashboard-sidebarTitle">Menu</h2>
+        <a href="/supplier-dashboard" className="SupplierDashboard-sidebarLink active">Supplier Dashboard</a>
+        <a href="/supplier-create" className="SupplierDashboard-sidebarLink">+ Add New Supplier</a>
+        <a href="/supplier-read" className="SupplierDashboard-sidebarLink">View All Suppliers</a>
+        <a href="#" className="SupplierDashboard-sidebarLink">Reports</a>
+        <a href="/dashboard" className="SupplierDashboard-sidebarLink">Admin Dashboard</a>
+        
+      </aside>
 
+      {/* Main Dashboard */}
+      <div className="SupplierDashboard-dashboard">
+        {/* ====== Header ====== */}
+        <header className="SupplierDashboard-header">
+          <div className="SupplierDashboard-headerLeft">
+            <h2 className="SupplierDashboard-title">Supplier Management Dashboard</h2>
+          </div>
+        </header>
 
-      {/* 🔍 Search */}
-      <div className="search-container">
-        <input
-          type="text"
-          placeholder="Search suppliers, products, status..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
-
-      {/* 🔍 Search Insights */}
-      {searchQuery && results.insights.length > 0 && (
-        <div className="section">
-          <h3 className="section-title">Search Insights</h3>
-          <ul className="alerts-list">
-            {results.insights.map((i, idx) => (
-              <li key={idx} className="alert-item">{i}</li>
-            ))}
-          </ul>
+        {/* ====== Search ====== */}
+        <div className="SupplierDashboard-searchContainer">
+          <input
+            type="text"
+            placeholder="Search suppliers, products, status..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
-      )}
 
-
-      {/* Top Suppliers */}
-      <div className="section">
-        <h3 className="section-title">Top Suppliers</h3>
-        <table className="dashboard-table">
-          <thead>
-            <tr>
-              <th>Supplier</th>
-              <th>Status</th>
-              <th>Balance</th>
-              <th>Volume</th>
-              <th>Health Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.suppliers.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>
-                  <span className={`status-badge ${s.status.toLowerCase()}`}>{s.status}</span>
-                </td>
-                <td>${s.balance}</td>
-                <td>{s.volume}</td>
-                <td>{healthScores[s.id]}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Recent Supplies */}
-      <div className="section">
-        <h3 className="section-title">Recent Supplies</h3>
-        <table className="dashboard-table">
-          <thead>
-            <tr>
-              <th>Supplier</th>
-              <th>Date</th>
-              <th>Product</th>
-              <th>Amount</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.supplies.map((s) => (
-              <tr key={s.id}>
-                <td>{s.supplierName}</td>
-                <td>{s.date}</td>
-                <td>{s.product}</td>
-                <td>${s.amount}</td>
-                <td>
-                  <span
-                    className={`status-badge ${
-                      s.status === "Delivered"
-                        ? "delivered"
-                        : s.status === "Pending"
-                        ? "pending"
-                        : "delayed"
-                    }`}
-                  >
-                    {s.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* PDF Buttons */}
-      <div className="pdf-buttons">
-        <button className="button button-primary" onClick={generateSupplierReport}>
-          Download Supplier Report
-        </button>
-        <button className="button button-secondary" onClick={generateOverviewReport}>
-          Download Overview Report
-        </button>
-      </div>
-
-      {/* ⚠️ Alerts Section */}
-      <div className="section">
-        <h3 className="section-title">Alerts & Notifications</h3>
-        {alerts.length > 0 ? (
-          <ul className="alerts-list">
-            {alerts.map((a, i) => (
-              <li key={i} className="alert-item">{a}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>No alerts 🎉</p>
+        {/* ====== Search Insights ====== */}
+        {searchQuery && results.insights.length > 0 && (
+          <div className="SupplierDashboard-section">
+            <h3 className="SupplierDashboard-sectionTitle">Search Insights</h3>
+            <ul className="SupplierDashboard-alertsList">
+              {results.insights.map((i, idx) => (
+                <li key={idx} className="SupplierDashboard-alertItem">{i}</li>
+              ))}
+            </ul>
+          </div>
         )}
-      </div>
 
-      {/* Overview (4 stat cards) */}
-      <div className="overview-container">
-        <div className="overview-box">
-          <h3>Total Suppliers</h3>
-          <p>{data.suppliers.length}</p>
+        {/* ====== Top Suppliers Table ====== */}
+        <div className="SupplierDashboard-section">
+          <h3 className="SupplierDashboard-sectionTitle">Top Suppliers</h3>
+          <table className="SupplierDashboard-dashboardTable">
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Status</th>
+                <th>Balance</th>
+                <th>Volume</th>
+                <th>Health Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.suppliers.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td>
+                  <td>
+                    <span className={`SupplierDashboard-statusBadge ${s.status.toLowerCase()}`}>{s.status}</span>
+                  </td>
+                  <td>${s.balance}</td>
+                  <td>{s.volume}</td>
+                  <td>{healthScores[s.id]}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <div className="overview-box">
-          <h3>Active Suppliers</h3>
-          <p>{data.suppliers.filter((s) => s.status === "Active").length}</p>
-        </div>
-        <div className="overview-box">
-          <h3>Outstanding Balance</h3>
-          <p>${data.suppliers.reduce((sum, s) => sum + s.balance, 0)}</p>
-        </div>
-        <div className="overview-box">
-          <h3>Last Delivery</h3>
-          <p>{data.supplies[0]?.date || "N/A"}</p>
-        </div>
-      </div>
 
-      {/* === Charts Row === */}
-      <div className="charts-row">
-        {/* Bar Chart */}
-        <div className="chart-card">
-          <h3>Top Suppliers by Volume</h3>
-          <div className="bar-chart">
-            {data.suppliers.map((s) => (
-              <div className="bar-wrapper" key={s.id}>
-                <div
-                  className="bar"
-                  style={{ height: `${s.volume}px` }}
-                  title={`${s.name}: ${s.volume}`}
-                ></div>
-                <span className="bar-label">{s.name}</span>
-              </div>
-            ))}
+        {/* ====== Recent Supplies Table ====== */}
+        <div className="SupplierDashboard-section">
+          <h3 className="SupplierDashboard-sectionTitle">Recent Supplies</h3>
+          <table className="SupplierDashboard-dashboardTable">
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.supplies.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.supplierName}</td>
+                  <td>{s.date}</td>
+                  <td>{s.product}</td>
+                  <td>${s.amount}</td>
+                  <td>
+                    <span
+                      className={`SupplierDashboard-statusBadge ${
+                        s.status === "Delivered"
+                          ? "delivered"
+                          : s.status === "Pending"
+                          ? "pending"
+                          : "delayed"
+                      }`}
+                    >
+                      {s.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* ====== PDF Buttons ====== */}
+        <div className="SupplierDashboard-pdfButtons">
+          <button className="SupplierDashboard-button SupplierDashboard-buttonPrimary" onClick={generateSupplierReport}>
+            Download Supplier Report
+          </button>
+          <button className="SupplierDashboard-button SupplierDashboard-buttonSecondary" onClick={generateOverviewReport}>
+            Download Overview Report
+          </button>
+        </div>
+
+        {/* ====== Alerts Section ====== */}
+        <div className="SupplierDashboard-section">
+          <h3 className="SupplierDashboard-sectionTitle">Alerts & Notifications</h3>
+          {alerts.length > 0 ? (
+            <ul className="SupplierDashboard-alertsList">
+              {alerts.map((a, i) => (
+                <li key={i} className="SupplierDashboard-alertItem">{a}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>No alerts 🎉</p>
+          )}
+        </div>
+
+        {/* ====== Overview Cards ====== */}
+        <div className="SupplierDashboard-overviewContainer">
+          <div className="SupplierDashboard-overviewBox">
+            <h3>Total Suppliers</h3>
+            <p>{data.suppliers.length}</p>
+          </div>
+          <div className="SupplierDashboard-overviewBox">
+            <h3>Active Suppliers</h3>
+            <p>{data.suppliers.filter((s) => s.status === "Active").length}</p>
+          </div>
+          <div className="SupplierDashboard-overviewBox">
+            <h3>Outstanding Balance</h3>
+            <p>${data.suppliers.reduce((sum, s) => sum + s.balance, 0)}</p>
+          </div>
+          <div className="SupplierDashboard-overviewBox">
+            <h3>Last Delivery</h3>
+            <p>{data.supplies[0]?.date || "N/A"}</p>
           </div>
         </div>
 
-        {/* Line Chart */}
-        <div className="chart-card">
-          <h3>Monthly Spending</h3>
-          <div className="line-chart">
-            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-              <polyline
-                fill="none"
-                stroke="#004c70"
-                strokeWidth="3"
-                points="0,120 75,110 150,100 225,90 300,80"
-              />
-              <circle cx="0" cy="120" r="3" fill="#004c70" />
-              <circle cx="75" cy="110" r="3" fill="#004c70" />
-              <circle cx="150" cy="100" r="3" fill="#004c70" />
-              <circle cx="225" cy="90" r="3" fill="#004c70" />
-              <circle cx="300" cy="80" r="3" fill="#004c70" />
-            </svg>
-            <div className="line-chart-labels">
-              <span>May 2025</span>
-              <span>Jun 2025</span>
-              <span>Jul 2025</span>
-              <span>Aug 2025</span>
+        {/* ====== Charts Row ====== */}
+        <div className="SupplierDashboard-chartsRow">
+          {/* Bar Chart */}
+          <div className="SupplierDashboard-chartCard">
+            <h3>Top Suppliers by Volume</h3>
+            <div className="SupplierDashboard-barChart">
+              {data.suppliers.map((s) => (
+                <div className="SupplierDashboard-barWrapper" key={s.id}>
+                  <div
+                    className="SupplierDashboard-bar"
+                    style={{ height: `${s.volume}px` }}
+                    title={`${s.name}: ${s.volume}`}
+                  ></div>
+                  <span className="SupplierDashboard-barLabel">{s.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Line Chart */}
+          <div className="SupplierDashboard-chartCard">
+            <h3>Monthly Spending</h3>
+            <div className="SupplierDashboard-lineChart">
+              <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+                <polyline
+                  fill="none"
+                  stroke="#004c70"
+                  strokeWidth="3"
+                  points="0,120 75,110 150,100 225,90 300,80"
+                />
+                <circle cx="0" cy="120" r="3" fill="#004c70" />
+                <circle cx="75" cy="110" r="3" fill="#004c70" />
+                <circle cx="150" cy="100" r="3" fill="#004c70" />
+                <circle cx="225" cy="90" r="3" fill="#004c70" />
+                <circle cx="300" cy="80" r="3" fill="#004c70" />
+              </svg>
+              <div className="SupplierDashboard-lineChartLabels">
+                <span>May 2025</span>
+                <span>Jun 2025</span>
+                <span>Jul 2025</span>
+                <span>Aug 2025</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-
     </div>
-  )
+  );
 }
 
-export default SupplierDashboard
+export default SupplierDashboard;

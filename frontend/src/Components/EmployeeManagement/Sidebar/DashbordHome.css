@@ -1,6 +1,10 @@
-.hi{
-    color:blue;
-    font-size:30px;
-    font-weight:bold;
-    text-align:center;
+.DashboardHome-container {
+  color: #1E5B66; /* Deep Teal */
+  font-size: 30px;
+  font-weight: bold;
+  text-align: center;
+  padding: 20px;
+  background-color: #FFD06F; /* Soft Yellow background */
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }

@@ -2,6 +2,7 @@
   flex: 2;
   padding: 20px;
   overflow-y: auto;
+  margin-left: 7px;
 }
 
 .header {

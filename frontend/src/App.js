@@ -35,6 +35,7 @@ import CusPopUp from './Components/cusManagement/cusPopUp.jsx';
 import InventoryDashboard from './Components/inventory/InventoryDashboard.jsx';
 import InventoryCRUD from './Components/inventory/inventory-crud.jsx';
 import InventoryUpdate from './Components/inventory/inventory-update.jsx';
+import DashboardHome from './Components/EmployeeManagement/Sidebar/DashbordHome.jsx';
 
 function App() {
   return (
@@ -60,7 +61,7 @@ function App() {
 
       {/* 🔹 Employee Management (nested under /employee) */}
       <Route path="/employee" element={<DashboardLayout />}>
-        <Route index element={<DashbordHome />} />
+        <Route index element={<DashbordHome />} /> 
         <Route path="add-employee" element={<AddEmployee />} />
         <Route path="viewemployee" element={<ViewEmployee />} />
         <Route path="update-employee/:id" element={<UpdateEmployee />} />

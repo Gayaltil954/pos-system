@@ -15,7 +15,7 @@ export default function Dashboard() {
           <a href="/employee">👔 Employees</a>
           <a href="#">💳 Payments</a>
           <a href="#">🔄 Transactions</a>
-          <a href="#">🧾 Invoices</a>
+          <a href="/home">🍩 CafePOS</a>
         </nav>
       </div>
 

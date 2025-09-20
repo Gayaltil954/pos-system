@@ -11,7 +11,6 @@ const NavigationM = () => {
     navigate("/");
   };
 
-  // Sidebar items list
   const menuItems = [
     { icon: "🏠", label: "Home", path: "/home" },
     { icon: "👤", label: "Customers", path: "/customers" },
@@ -19,30 +18,30 @@ const NavigationM = () => {
     { icon: "📦", label: "Orders", path: "/orders" },
     { icon: "🧾", label: "Statistics", path: "/statistics" },
     { icon: "⚙️", label: "Settings", path: "/settings" },
-    { icon: "📊", label: "Admin Dashboard", path: "/admin" },
+    { icon: "📊", label: "Admin Dashboard", path: "/dashboard" },
   ];
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">☕ CafePOS</div>
+    <aside className="NavigationM-sidebar">
+      <div className="NavigationM-logo">☕ CafePOS</div>
 
-      <nav className="sidebar-menu">
+      <nav className="NavigationM-menu">
         {menuItems.map((item, index) => (
           <div
             key={index}
-            className={`sidebar-item ${
-              location.pathname === item.path ? "active" : ""
+            className={`NavigationM-item ${
+              location.pathname === item.path ? "NavigationM-active" : ""
             }`}
             onClick={() => navigate(item.path)}
           >
-            <span className="sidebar-icon">{item.icon}</span>
-            <span className="sidebar-label">{item.label}</span>
+            <span className="NavigationM-icon">{item.icon}</span>
+            <span className="NavigationM-label">{item.label}</span>
           </div>
         ))}
 
-        <div className="sidebar-item logout" onClick={handleLogout}>
-          <span className="sidebar-icon">🔓</span>
-          <span className="sidebar-label">Logout</span>
+        <div className="NavigationM-item NavigationM-logout" onClick={handleLogout}>
+          <span className="NavigationM-icon">🔓</span>
+          <span className="NavigationM-label">Logout</span>
         </div>
       </nav>
     </aside>

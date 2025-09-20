@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "./SupplierCreate.css";
+import { useNavigate } from "react-router-dom";
+
 
 const AddSupplier = () => {
   const [products, setProducts] = useState([
@@ -13,9 +15,10 @@ const AddSupplier = () => {
     },
   ]);
 
+  const navigate = useNavigate();
+
   const [loading, setLoading] = useState(false);
 
-  // Add new product row
   const handleAddProduct = () => {
     setProducts([
       ...products,
@@ -30,21 +33,18 @@ const AddSupplier = () => {
     ]);
   };
 
-  // Delete product row
   const handleDeleteProduct = (index) => {
     const updated = [...products];
     updated.splice(index, 1);
     setProducts(updated);
   };
 
-  // Update product field
   const handleChange = (index, field, value) => {
     const updated = [...products];
     updated[index][field] = value;
     setProducts(updated);
   };
 
-  // Function to call backend and create supplier
   const createSupplier = async (supplierData) => {
     try {
       const response = await fetch("http://localhost:5000/suppliers", {
@@ -52,9 +52,7 @@ const AddSupplier = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(supplierData),
       });
-
       const result = await response.json();
-
       if (response.ok) {
         console.log("✅ Supplier created:", result.supplier);
         return result.supplier;
@@ -68,7 +66,6 @@ const AddSupplier = () => {
     }
   };
 
-  // Submit supplier form
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -109,41 +106,41 @@ const AddSupplier = () => {
   };
 
   return (
-    <div className="supCreate-container">
-      <header className="supCreate-header">
+    <div className="SupplierCreate-container">
+      <header className="SupplierCreate-header">
         <h1>Add New Supplier</h1>
       </header>
-      <div className="supCreate-card">
+      <div className="SupplierCreate-card">
         <form id="addSupplierForm" onSubmit={handleSubmit}>
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Supplier Name</label>
             <input type="text" name="supplierName" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Contact Person</label>
             <input type="text" name="contactPerson" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Phone Number</label>
             <input type="tel" name="phoneNumber" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Email</label>
             <input type="email" name="email" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Address</label>
             <textarea name="address" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Products Supplied</label>
             {products.map((product, index) => (
-              <div key={index} className="supCreate-product-row">
+              <div key={index} className="SupplierCreate-productRow">
                 <input
                   type="text"
                   placeholder="Product ID"
@@ -190,29 +187,29 @@ const AddSupplier = () => {
                 />
                 <button
                   type="button"
-                  className="supCreate-delete-product"
+                  className="SupplierCreate-deleteProduct"
                   onClick={() => handleDeleteProduct(index)}
                 >
                   🗑️
                 </button>
               </div>
             ))}
-            <button type="button" className="supCreate-add-product" onClick={handleAddProduct}>
+            <button type="button" className="SupplierCreate-addProduct" onClick={handleAddProduct}>
               + Add Another Product
             </button>
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Payment Terms</label>
             <input type="text" name="paymentTerms" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Account Balance</label>
             <input type="number" name="accountBalance" step="0.01" required />
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Status</label>
             <select name="status" required>
               <option value="Active">Active</option>
@@ -220,7 +217,7 @@ const AddSupplier = () => {
             </select>
           </div>
 
-          <div className="supCreate-form-group">
+          <div className="SupplierCreate-formGroup">
             <label>Notes</label>
             <textarea name="notes" />
           </div>
@@ -228,6 +225,17 @@ const AddSupplier = () => {
           <button type="submit" disabled={loading}>
             {loading ? "Adding..." : "Add Supplier"}
           </button>
+
+          <button
+  type="button"
+  className="SupplierCreate-button SupplierCreate-buttonSecondary"
+  disabled={loading}
+  onClick={() => navigate("/suppliers/read")}
+>
+  {loading ? "Loading..." : "View Supplier"}
+</button>
+
+          
         </form>
       </div>
     </div>
