@@ -17,8 +17,8 @@ const billingSchema = new Schema({
     },
     orderType: {
         type: String,
-        enum: ["Dine-in", "Takeaway", "Delivery"],
-        default: "Dine-in"
+        enum: ["Dine-In", "Takeaway", "Delivery"],
+        default: "Dine-In"
     },
     tableNumber: {
         type: String, // only if dine-in

@@ -1,7 +1,10 @@
+
+
 // app.js (Main Entry Point)
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+require("dotenv").config(); // ✅ CommonJS style
 
 const app = express();
 
@@ -12,11 +15,14 @@ const inventoryRoutes = require("./Routes/Inventory/InventoryRoutes"); // normal
 const employeeRoutes = require("./Routes/Employee/EmployeeRoutes");
 const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
 const userRoutes = require("./Routes/user/UserRoutes"); // ⬅️ User login/register
+const holdOrdersRoutes = require("./Routes/Orders/holdOrdersRoutes");
+
 
 // ✅ Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 
 // ✅ Serve uploaded images
 app.use("/uploads", express.static("uploads"));
@@ -28,6 +34,8 @@ app.use("/inventory", inventoryRoutes);
 app.use("/employee", employeeRoutes);
 app.use("/suppliers", supplierRoutes);
 app.use("/users", userRoutes);
+app.use("/hold-orders", holdOrdersRoutes);
+
 
 // ✅ MongoDB connection (single, clean)
 mongoose

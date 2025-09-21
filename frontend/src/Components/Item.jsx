@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./Item.css";
+import { Link } from "react-router-dom";
 
 const categories = ["All", "Chinese", "Beverages", "Bakery", "Pizza", "Burgers"];
 
@@ -39,7 +40,12 @@ const Item = ({ onAddToCart }) => {
   return (
     <main className="main-content">
       <header className="header">
+      <div className="category-header-row">
         <h2>Select Category</h2>
+        <Link to="/hold-orders">
+          <button className="hold-order-btn">Hold Order List</button>
+        </Link>
+      </div>
         <div className="categories">
           {categories.map((cat, index) => (
             <button key={index} className="category-btn">

@@ -1,4 +1,5 @@
 const Billing = require("../../Model/Billing/BillingModel");
+const { sendEmail } = require("../../services/emailService"); // <-- create this service
 
 // Get all bills
 const getAllBills = async (req, res, next) => {
@@ -19,22 +20,9 @@ const getAllBills = async (req, res, next) => {
 
 // Add a new bill
 const addBills = async (req, res, next) => {
-    const {
-        date,
-        cashierId,
-        orderType,
-        tableNumber,
-        items,
-        subtotal,
-        discount,
-        tax,
-        totalAmount,
-        paymentMethod,
-        amountPaid,
-        changeDue,
-        customerId,
-        status,
-    } = req.body;
+
+    const { email, ...orderData } = req.body;
+
 
     let bill;
 
@@ -51,26 +39,31 @@ const addBills = async (req, res, next) => {
         // Increment by 1 and pad with zeros
         const newBillNumber = `BILL-${String(lastNumber + 1).padStart(4, "0")}`;
 
-        // Create new bill
+         // Create new bill
         bill = new Billing({
-            billNumber: newBillNumber,
-            date,
-            cashierId,
-            orderType,
-            tableNumber,
-            items,
-            subtotal,
-            discount,
-            tax,
-            totalAmount,
-            paymentMethod,
-            amountPaid,
-            changeDue,
-            customerId,
-            status,
+        billNumber: newBillNumber,
+        ...orderData, // spread all remaining order fields
         });
-
         await bill.save();
+
+         // ✅ Send email if provided
+    if (email) {
+      await sendEmail(
+        email,
+        "Your Receipt - CafePOS ☕",
+        "Thank you for your payment!",
+        `
+          <h2>Receipt</h2>
+          <p><strong>Bill Number:</strong> ${bill.billNumber}</p>
+          <p><strong>Date:</strong> ${bill.date}</p>
+          <p><strong>Order Type:</strong> ${bill.orderType}</p>
+          <p><strong>Total:</strong> ${bill.totalAmount}</p>
+          <p><strong>Amount Paid:</strong> ${bill.amountPaid}</p>
+          <p><strong>Change Due:</strong> ${bill.changeDue}</p>
+        `
+      );
+    }
+
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Server error" });
@@ -80,7 +73,11 @@ const addBills = async (req, res, next) => {
         return res.status(404).json({ message: "Unable to add bill" });
     }
 
-    return res.status(200).json({ bill });
+  return res.status(200).json({
+    bill,
+    message: "Bill added successfully" + (email ? " and email sent" : ""),
+  });
+
 };
 
 

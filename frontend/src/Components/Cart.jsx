@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+// frontend/src/Components/Cart.jsx
+import React from "react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { useNavigate } from "react-router-dom";
@@ -6,23 +7,23 @@ import "./Cart.css";
 
 const Cart = ({
   cartItems,
+  setCartItems,
   onRemoveFromCart,
-  holdCart,
-  setHoldCart,
   discount,
   setDiscount,
   coupon,
-  setCoupon
+  setCoupon,
+  orderType,
+  setOrderType,
+  tableNumber,
+  setTableNumber,
 }) => {
   const navigate = useNavigate();
+  const cashierId = "EMP-2002"; // Example cashier ID
+  const orderId = `BILL-${String(Math.floor(Math.random() * 9999)).padStart(4, "0")}`;
+  const currentDate = new Date().toISOString();
 
-  const [orderType, setOrderType] = useState("Takeaway");
-  const [tableNumber, setTableNumber] = useState("");
-  const [cashierId] = useState("EMP-2002"); // Example cashier ID
-  const [orderId] = useState(`BILL-${String(Math.floor(Math.random() * 9999)).padStart(4, "0")}`);
-  const [currentDate] = useState(new Date().toISOString());
-
-  const subtotal = cartItems.reduce((acc, item) => acc + item.price, 0);
+  const subtotal = cartItems.reduce((acc, item) => acc + item.price * (item.qty || 1), 0);
   const couponDiscount = coupon === "SAVE10" ? subtotal * 0.1 : 0;
   const finalTotal = subtotal - couponDiscount - discount;
 
@@ -49,15 +50,42 @@ const Cart = ({
   };
 
   // Hold Order
-  const handleHoldOrder = () => {
-    setHoldCart(cartItems);
-    alert("Order held! You can restore it.");
-  };
+  const handleHoldOrder = async () => {
+    if (cartItems.length === 0) {
+      alert("Cart is empty! Cannot hold order.");
+      return;
+    }
 
-  // Restore Order
-  const handleRestoreOrder = () => {
-    if (holdCart.length > 0) {
-      alert("Restored held order!");
+    const holdOrderData = {
+      date: currentDate,
+      cashierId,
+      orderType,
+      tableNumber: orderType === "Dine-In" ? tableNumber : null,
+      items: cartItems.map(item => ({
+        name: item.name,
+        qty: item.qty || 1,
+        price: item.price
+      }))
+    };
+
+    try {
+      await fetch("http://localhost:5000/hold-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(holdOrderData)
+      });
+
+      // Clear cart after holding
+      setCartItems([]);
+      setOrderType("Takeaway");
+      setTableNumber("");
+      setDiscount(0);
+      setCoupon(null);
+
+      alert("Order held successfully!");
+    } catch (err) {
+      console.error("Error holding order:", err);
+      alert("Failed to hold order. Please try again.");
     }
   };
 
@@ -82,11 +110,13 @@ const Cart = ({
     const tableData = cartItems.map((item, idx) => [
       idx + 1,
       item.name,
-      `$${item.price.toFixed(2)}`
+      item.qty || 1,
+      `$${item.price.toFixed(2)}`,
+      `$${((item.qty || 1) * item.price).toFixed(2)}`
     ]);
 
     doc.autoTable({
-      head: [["#", "Item", "Price"]],
+      head: [["#", "Item", "Qty", "Unit Price", "Total"]],
       body: tableData,
       startY: orderType === "Dine-In" ? 80 : 70,
     });
@@ -100,41 +130,39 @@ const Cart = ({
     doc.save(`${orderId}.pdf`);
   };
 
-  // Cart.jsx → Proceed to Payment
-const handleProceed = () => {
-  if (cartItems.length === 0) {
-    alert("No items in cart!");
-    return;
-  }
+  // Proceed to Payment
+  const handleProceed = () => {
+    if (cartItems.length === 0) {
+      alert("No items in cart!");
+      return;
+    }
 
-  const orderData = {
-    
-    date: currentDate,
-    cashierId,
-    orderType,
-    tableNumber: orderType === "Dine-In" ? tableNumber : null,
-    items: cartItems.map((item, idx) => ({
-      itemId: item.code || `ITEM-${idx + 1}`,
-      itemName: item.name,
-      quantity: item.qty || 1,
-      unitPrice: item.price,
-      lineTotal: item.price * (item.qty || 1),
-    })),
-    subtotal,
-    discount,
-    tax: subtotal * 0.1,
-    totalAmount: finalTotal + subtotal * 0.1,
-    paymentMethod: "Cash",
-    amountPaid: 0,
-    changeDue: 0,
-    customerId: null,
-    status: "Pending",
-    notes: "",
+    const orderData = {
+      date: currentDate,
+      cashierId,
+      orderType,
+      tableNumber: orderType === "Dine-In" ? tableNumber : null,
+      items: cartItems.map((item, idx) => ({
+        itemId: item.code || `ITEM-${idx + 1}`,
+        itemName: item.name,
+        quantity: item.qty || 1,
+        unitPrice: item.price,
+        lineTotal: item.price * (item.qty || 1),
+      })),
+      subtotal,
+      discount,
+      tax: subtotal * 0.1,
+      totalAmount: finalTotal + subtotal * 0.1,
+      paymentMethod: "Cash",
+      amountPaid: 0,
+      changeDue: 0,
+      customerId: null,
+      status: "Pending",
+      notes: "",
+    };
+
+    navigate("/payment", { state: { orderData } });
   };
-
-  navigate("/payment", { state: { orderData } });
-};
-
 
   return (
     <aside className="cart">
@@ -142,18 +170,15 @@ const handleProceed = () => {
       <ul className="cart-list">
         {cartItems.map((item, idx) => (
           <li key={idx} className="cart-item">
-            {item.name} - ${item.price}
+            {item.name} x{item.qty || 1} - ${item.price}
             <button className="remove-btn" onClick={() => onRemoveFromCart(idx)}>❌</button>
           </li>
         ))}
       </ul>
 
-      {/* Order Info */}
       <div className="order-info">
-        
         <p><strong>Date:</strong> {currentDate}</p>
         <p><strong>Cashier ID:</strong> {cashierId}</p>
-        
         <div className="order-type">
           <label>
             <input
@@ -186,7 +211,6 @@ const handleProceed = () => {
         )}
       </div>
 
-      {/* Cart Summary */}
       <div className="cart-summary">
         <p>Subtotal: ${subtotal.toFixed(2)}</p>
         <p>Coupon Discount: -${couponDiscount.toFixed(2)}</p>
@@ -195,16 +219,11 @@ const handleProceed = () => {
         <p>Applied Coupon: {coupon ? coupon : "N/A"}</p>
       </div>
 
-      {/* Actions */}
       <div className="cart-actions">
         <button className="coupon-btn" onClick={handleCoupon}>Coupon</button>
         <button className="discount-btn" onClick={handleDiscount}>Discount</button>
         <button className="hold-btn" onClick={handleHoldOrder}>Hold Order</button>
       </div>
-
-      {holdCart.length > 0 && (
-        <button className="hold-btn" onClick={handleRestoreOrder}>Restore Held Order</button>
-      )}
 
       <button className="invoice-btn" onClick={handleGenerateInvoice}>Generate Invoice</button>
       <button className="pay-btn" onClick={handleProceed}>

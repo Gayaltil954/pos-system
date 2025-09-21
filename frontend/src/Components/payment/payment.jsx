@@ -3,44 +3,77 @@ import { useLocation } from "react-router-dom";
 import axios from "axios";
 import './payment.css';
 
-const Payment = () => {
+
+const Payment = ({setHoldId,holdId,
+  setCartItems,
+  setDiscount,
+  setCoupon,
+  setOrderType,
+  setTableNumber,}) => {
   const location = useLocation();
   const [order, setOrder] = useState(location.state?.orderData || {});
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState(order.paymentMethod || "Cash");
   const [notes, setNotes] = useState(order.notes || "");
+  const [customerEmail, setCustomerEmail] = useState("");
 
   const subtotal = order.subtotal || 0;
   const tax = order.tax || 0;
   const discount = order.discount || 0;
   const total = order.totalAmount || 0;
 
-  const handlePay = async () => {
-    const amountPaid = parseFloat(amount);
-    if (isNaN(amountPaid) || amountPaid < total) {
-      alert("Amount is insufficient!");
-      return;
-    }
+ const handlePay = async () => {
+  if (!customerEmail || customerEmail.trim() === "") {
+    alert("Customer email is required!");
+    return;
+  }
 
-    const updatedOrder = {
-      ...order,
-      paymentMethod: method,
-      amountPaid,
-      changeDue: amountPaid - total,
-      status: "Paid",
-      notes,
-    };
+  const amountPaid = parseFloat(amount);
+  if (isNaN(amountPaid) || amountPaid < total) {
+    alert("Amount is insufficient!");
+    return;
+  }
 
-    try {
-      // POST to backend
-      const response = await axios.post("http://localhost:5000/billing", updatedOrder);
-      alert("Payment successful and order saved!");
-      console.log(response.data);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to save order!");
-    }
+  const updatedOrder = {
+    ...order,
+    paymentMethod: method,
+    amountPaid,
+    changeDue: amountPaid - total,
+    status: "Paid",
+    notes,
   };
+
+  const payload = {
+    ...updatedOrder,
+    email: customerEmail,
+  };
+
+  try {
+    // 1️⃣ Save the payment/billing
+    const response = await axios.post("http://localhost:5000/billing", payload);
+    alert("Payment successful and order saved!");
+    console.log(response.data);
+
+    // 2️⃣ Delete held order if holdId exists
+    if (holdId) {
+      await axios.delete(`http://localhost:5000/hold-orders/${holdId}`);
+      console.log(`Held order ${holdId} deleted successfully.`);
+      setHoldId(null); // clear holdId in parent state
+  
+      
+    }
+  setCartItems([]);
+  setDiscount(0);
+  setCoupon(null);
+  setOrderType("Takeaway");
+  setTableNumber(""); 
+
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to save order!");
+  }
+};
 
   return (
     <div className="payment-container">
@@ -53,17 +86,30 @@ const Payment = () => {
         {order.orderType === "Dine-In" && <p><strong>Table Number:</strong> {order.tableNumber}</p>}
         
         <h3>Payment</h3>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        {/* Amount Paid */}
         <input
           type="text"
           placeholder="Enter Amount Paid"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
+
+        {/* Payment Method */}
         <select value={method} onChange={(e) => setMethod(e.target.value)}>
           <option value="Cash">Cash</option>
           <option value="Card">Card</option>
           <option value="UPI">UPI</option>
         </select>
+
+        {/* Customer Email */}
+        <input
+          type="email"
+          placeholder="Enter Customer Email"
+          value={customerEmail}
+          onChange={(e) => setCustomerEmail(e.target.value)}
+        />
+      </div>
         <textarea
           placeholder="Order Notes"
           value={notes}

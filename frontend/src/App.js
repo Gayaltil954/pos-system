@@ -1,7 +1,7 @@
 // frontend/src/App.js
 import './App.css';
-import React from "react";
 import { Routes, Route } from "react-router-dom";
+import React, { useState } from "react";
 
 // ✅ Employee Management Components
 import AddEmployee from "./Components/EmployeeManagement/AddEmployee.jsx";
@@ -20,6 +20,8 @@ import Home from './pages/Home.jsx';
 import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
+import HoldOrders from "./Components/orders/holdOrders.jsx";
+
 
 // ✅ Supplier & Navigation
 import SupplierDashboard from './Components/Supplier/SupplierDashboard.jsx';
@@ -38,17 +40,64 @@ import InventoryUpdate from './Components/inventory/inventory-update.jsx';
 import DashboardHome from './Components/EmployeeManagement/Sidebar/DashbordHome.jsx';
 
 function App() {
+
+  const [cartItems, setCartItems] = useState([]);
+  const [discount, setDiscount] = useState(0);
+  const [coupon, setCoupon] = useState(null);
+  const [orderType, setOrderType] = useState("Takeaway");
+  const [tableNumber, setTableNumber] = useState("");
+  const [holdId, setHoldId] = useState(null); // New state for hold order ID  
+
+
   return (
     <Routes>
       {/* 🔹 Authentication / Login */}
       <Route path="/" element={<Login />} />
 
       {/* 🔹 General pages */}
-      <Route path="/home" element={<Home />} />
-      <Route path="/payment" element={<Payment />} />
+            <Route
+        path="/home"
+        element={
+          <Home
+            cartItems={cartItems}
+            setCartItems={setCartItems}
+            discount={discount}
+            setDiscount={setDiscount}
+            coupon={coupon}
+            setCoupon={setCoupon}
+            setOrderType={setOrderType}
+            orderType={orderType}
+            setTableNumber={setTableNumber}
+            tableNumber={tableNumber}
+          />
+        }
+      />
+      <Route path="/payment" element={<Payment             holdId={holdId}
+            setHoldId={setHoldId} 
+            setCartItems={setCartItems}
+            setDiscount={setDiscount}
+            setCoupon={setCoupon}
+            setOrderType={setOrderType}
+            setTableNumber={setTableNumber}/>} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/navigation" element={<Navigation />} />
+      
+      <Route
+        path="/hold-orders"
+        element={
+          <HoldOrders
+            onAddToCart={(item) => setCartItems(item)}
+            setOrderType={(value) => setOrderType(value)}
+            setTableNumber={(value) => setTableNumber(value)}
+            setDiscount={(value) => setDiscount(value)}
+            setCoupon={(value) => setCoupon(value)}
+            setHoldId={(value) => setHoldId(value)}
+          />
+        }
+      />
+
+
 
       {/* 🔹 Supplier Management */}
       <Route path="/supplier-dashboard" element={<SupplierDashboard />} />

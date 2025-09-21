@@ -1,49 +1,58 @@
-import React, { useState } from "react";
+// frontend/src/pages/Home.jsx
+import React from "react";
 import NavigationM from "../Components/NavigationM";
 import Item from "../Components/Item";
 import Cart from "../Components/Cart";
 import "./Home.css";
 
-const Home = () => {
-  const [cartItems, setCartItems] = useState([]);
-  const [holdCart, setHoldCart] = useState([]);
-  const [discount, setDiscount] = useState(0);
-  const [coupon, setCoupon] = useState(null);
+const Home = ({
+  cartItems,
+  setCartItems,
+  discount,
+  setDiscount,
+  coupon,
+  setCoupon,
+  orderType,
+  setOrderType,
+  tableNumber,
+  setTableNumber,
+}) => {
 
   // Add item to cart
   const handleAddToCart = (product) => {
-    setCartItems([...cartItems, product]);
+    setCartItems((prev) => [...prev, product]);
   };
 
   // Remove item from cart
   const handleRemoveFromCart = (index) => {
-    const updatedCart = cartItems.filter((_, i) => i !== index);
-    setCartItems(updatedCart);
+    setCartItems((prev) => prev.filter((_, i) => i !== index));
   };
 
   return (
     <div className="home-container">
-      {/* Sidebar */}
+      {/* Navigation */}
       <NavigationM />
 
-      {/* Products and search */}
+      {/* Item listing */}
       <Item
         cartItems={cartItems}
         setCartItems={setCartItems}
         onAddToCart={handleAddToCart}
       />
 
-      {/* Cart */}
+      {/* Cart / Checkout */}
       <Cart
         cartItems={cartItems}
         setCartItems={setCartItems}
-        holdCart={holdCart}
-        setHoldCart={setHoldCart}
         discount={discount}
         setDiscount={setDiscount}
         coupon={coupon}
         setCoupon={setCoupon}
-        onRemoveFromCart={handleRemoveFromCart} // ✅ Pass remove function
+        onRemoveFromCart={handleRemoveFromCart}
+        orderType={orderType}
+        setOrderType={setOrderType}
+        tableNumber={tableNumber}
+        setTableNumber={setTableNumber}
       />
     </div>
   );

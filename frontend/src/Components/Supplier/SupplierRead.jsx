@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./SupplierRead.css";
 
 export default function SupplierRead() {
+  const navigate = useNavigate();
   const [data, setData] = useState([]);
   const [editRow, setEditRow] = useState(null);
   const [editValues, setEditValues] = useState({});
@@ -10,18 +12,29 @@ export default function SupplierRead() {
 
   const API_URL = "http://localhost:5000/suppliers";
 
+  // ======= Fetch suppliers from backend =======
+  const fetchData = async () => {
+    try {
+      const res = await axios.get(API_URL);
+      setData(res.data.suppliers || []);
+    } catch (err) {
+      console.error("Failed to fetch suppliers:", err);
+    }
+  };
+
   useEffect(() => {
-    axios
-      .get(API_URL)
-      .then((res) => setData(res.data.suppliers))
-      .catch((err) => console.error(err));
+    fetchData(); // initial fetch
+    const interval = setInterval(fetchData, 3000); // fetch every 3 seconds
+    return () => clearInterval(interval);
   }, []);
 
+  // ======= Alert function =======
   const showAlertMessage = (message, type) => {
     setAlert({ show: true, message, type });
     setTimeout(() => setAlert({ show: false, message: "", type: "" }), 2000);
   };
 
+  // ======= Edit functions =======
   const handleEdit = (row) => {
     setEditRow(row._id);
     setEditValues({ ...row });
@@ -58,16 +71,25 @@ export default function SupplierRead() {
 
   return (
     <div className="SupplierRead-card">
+      {/* Alerts */}
       {alert.show && (
         <div className={`SupplierRead-popupAlert ${alert.type}`}>
           {alert.message}
         </div>
       )}
 
-      <div className="SupplierRead-header">
+      {/* Header + Dashboard Button */}
+      <div className="SupplierRead-headerTop">
         <h2>📦 Supplier Records</h2>
+        <button
+          className="SupplierRead-dashboardBtn"
+          onClick={() => navigate("/supplier-dashboard")}
+        >
+          Go to Dashboard
+        </button>
       </div>
 
+      {/* Table */}
       <div className="SupplierRead-tableWrapper">
         <table className="SupplierRead-table">
           <thead>
@@ -171,7 +193,7 @@ export default function SupplierRead() {
                         }
                       />
                     ) : (
-                      `Rs. ${item.accountBalance.toFixed(2)}`
+                      `Rs. ${item.accountBalance?.toFixed(2)}`
                     )}
                   </td>
 
@@ -188,9 +210,7 @@ export default function SupplierRead() {
                     ) : (
                       <span
                         className={`SupplierRead-statusBadge ${
-                          item.status === "Active"
-                            ? "delivered"
-                            : "pending"
+                          item.status === "Active" ? "delivered" : "pending"
                         }`}
                       >
                         {item.status}
@@ -201,10 +221,11 @@ export default function SupplierRead() {
                   {/* Products */}
                   <td>
                     <ul>
-                      {item.productsSupplied.map((p, i) => (
+                      {item.productsSupplied?.map((p, i) => (
                         <li key={i}>
                           {p.productName} ({p.quantitySupplied} × Rs.
-                          {p.unitPrice}) = <strong>Rs.{p.totalAmount.toFixed(2)}</strong>
+                          {p.unitPrice}) ={" "}
+                          <strong>Rs.{p.totalAmount?.toFixed(2)}</strong>
                         </li>
                       ))}
                     </ul>

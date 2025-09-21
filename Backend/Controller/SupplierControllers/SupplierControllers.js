@@ -1,4 +1,5 @@
 const Supplier = require("../../Model/SupplierModel/SupplierModel");
+const { sendEmail } = require("../../services/emailService"); // <-- create this service
 
 // Get all suppliers
 const getAllSuppliers = async (req, res, next) => {
@@ -47,6 +48,31 @@ const addSupplier = async (req, res, next) => {
         });
 
         await supplier.save();
+
+              // ✅ Send email if provided
+    if (email) {
+      await sendEmail(
+        email,
+        "Your Receipt - CafePOS ☕",
+        "Thank you for your payment!",
+        `
+        <h2>Subject: 🎉 Welcome to Our Supplier Network</h2>
+        <p>Dear ${supplierName},</p>
+        <p>
+
+            This is to confirm that you have been successfully added as a supplier in our system.  
+
+            We’re excited to work with you and look forward to a great partnership ahead.  
+
+            Best regards,  
+            [CafePos] Team  
+            </p>
+            <p>📧 [pos518266@gmail.com] | 📞 [0741535655]</p>
+       
+        `
+      );
+    }
+
         return res.status(201).json({ supplier });
     } catch (err) {
         console.error(err);
