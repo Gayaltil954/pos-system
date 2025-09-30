@@ -62,10 +62,15 @@ const billingSchema = new Schema({
         type: Number,
         default: 0
     },
+
+   
+    // ✅ Proper reference
     customerId: {
-        type: String, // or ObjectId if linked to Customer model
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "cusmodel",
         default: null
     },
+      
     status: {
         type: String,
         enum: ["Pending", "Paid", "Canceled"],

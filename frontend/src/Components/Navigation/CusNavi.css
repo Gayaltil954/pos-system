@@ -1,0 +1,87 @@
+/* Sidebar Container */
+.sidebar {
+  width: 240px;
+  height: 100vh;
+  background: #1e1e2f;
+  color: #fff;
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+  transition: width 0.3s ease;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #f9f9f9;
+}
+
+/* Menu List */
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
+}
+
+.sidebar-menu li {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.sidebar-menu li:hover {
+  background: #2c2c44;
+}
+
+.sidebar-menu li.active {
+  background: #3f51b5;
+}
+
+.sidebar-menu li .icon {
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.sidebar-menu li span {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Logout button stick bottom */
+.sidebar-menu li:last-child {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive Sidebar */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+
+  .sidebar-header h2 {
+    display: none;
+  }
+
+  .sidebar-menu li span {
+    display: none;
+  }
+
+  .sidebar-menu li {
+    justify-content: center;
+  }
+}

@@ -11,4 +11,10 @@ router.post("/", BillingControllers.addBills);
 // Get bill by ID
 router.get("/:id", BillingControllers.getById);
 
+// update bills
+router.put("/:id", BillingControllers.updatebill);
+
+// delete bills
+router.delete("/:id", BillingControllers.deletebill);
+
 module.exports = router;

@@ -1,0 +1,98 @@
+/* Container */
+.AddEmployee-container {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 40px 50px;
+  background-color: #F5DDCA; /* Light Sand */
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Title */
+.AddEmployee-title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  color: #1E5B66; /* Deep Teal */
+  margin-bottom: 25px;
+}
+
+/* Messages */
+.AddEmployee-message {
+  text-align: center;
+  font-size: 16px;
+  margin-bottom: 20px;
+  color: #F4A300; /* Bright Orange for success/warning */
+}
+
+/* Form groups */
+.AddEmployee-form .AddEmployee-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.AddEmployee-form .AddEmployee-group label {
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #1E5B66; /* Deep Teal */
+}
+
+/* Inputs */
+.AddEmployee-form .AddEmployee-group input,
+.AddEmployee-form .AddEmployee-group select,
+.AddEmployee-form .AddEmployee-group textarea {
+  padding: 10px 15px;
+  font-size: 15px;
+  border: 1px solid #D1A380; /* Warm Beige border */
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.AddEmployee-form .AddEmployee-group input:focus,
+.AddEmployee-form .AddEmployee-group select:focus,
+.AddEmployee-form .AddEmployee-group textarea:focus {
+  border-color: #F4A300; /* Bright Orange focus */
+  box-shadow: 0 0 6px rgba(244, 163, 0, 0.4);
+}
+
+.AddEmployee-form textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.AddEmployee-form select {
+  cursor: pointer;
+}
+
+/* Submit Button */
+.AddEmployee-btn {
+  width: 100%;
+  padding: 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  background-color: #1E5B66; /* Deep Teal */
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.AddEmployee-btn:hover {
+  background-color: #F4A300; /* Bright Orange */
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .AddEmployee-container {
+    padding: 30px 25px;
+  }
+
+  .AddEmployee-title {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,569 @@
+/* ===== Customer Dashboard Creative Theme ===== */
+
+.CustomerDashboard-container {
+  display: flex;
+  min-height: 100vh;
+  font-family: "Segoe UI", Roboto, sans-serif;
+   background: linear-gradient(135deg, #0E6973, #083d42);
+  color: #333;
+  margin-left: 50px;
+}
+
+.CustomerDashboard-searchContainer {
+  display: flex;
+  justify-content: center; /* Center horizontally */
+  align-items: center; /* Center vertically */
+  gap: 10px; /* Space between input and button */
+  min-height: 10px; /* Optional: Ensure container has enough height for vertical centering */
+  width: 100%; /* Ensure it takes full width of parent */
+}
+
+/* Optional: Style the input and button for better appearance */
+.CustomerDashboard-searchContainer input {
+  padding: 8px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 250px; /* Adjust width as needed */
+}
+
+.CustomerDashboard-searchContainer button {
+  padding: 8px 16px;
+  font-size: 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.CustomerDashboard-searchContainer button:hover {
+  background-color: #0056b3;
+}
+
+.CustomerDashboard-editBtn,
+.CustomerDashboard-deleteBtn {
+  margin: 0 4px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.CustomerDashboard-editBtn {
+  background-color: #4caf50;
+  color: #fff;
+}
+
+.CustomerDashboard-deleteBtn {
+  background-color: #f44336;
+  color: #fff;
+}
+
+
+
+
+
+/* ---------- Sidebar ---------- */
+.CustomerDashboard-sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.5rem;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+}
+
+.CustomerDashboard-sidebarTitle {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.CustomerDashboard-sidebarLink {
+  display: block;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.6rem;
+  color: #e0e6f5;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.CustomerDashboard-sidebarLink:hover,
+.CustomerDashboard-sidebarLink.active {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  transform: translateX(4px);
+}
+
+/* ---------- Main Dashboard ---------- */
+.CustomerDashboard-dashboard {
+  flex: 1;
+  padding: 2rem 3rem;
+  overflow-y: auto;
+}
+.CustomerDashboard-header {
+  display: flex;
+  justify-content: center; /* Center the title horizontally */
+  align-items: center; /* Center the title vertically */
+  margin-bottom: 2rem;
+  min-height: 80px; /* Ensure enough height for centering */
+}
+
+.CustomerDashboard-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e3c72;
+  margin: 0; /* Remove default margin for precise centering */
+  text-align: center; /* Center text */
+}
+/* ---------- Search ---------- */
+
+
+.CustomerDashboard-searchContainer input {
+  width: 100%;
+  max-width: 450px;
+  padding: 0.8rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: box-shadow 0.3s ease;
+}
+
+.CustomerDashboard-searchContainer input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42,82,152,0.25);
+}
+
+/* ---------- Sections ---------- */
+.CustomerDashboard-section {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.8rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: transform 0.2s ease;
+}
+
+.CustomerDashboard-section:hover {
+  transform: translateY(-3px);
+}
+
+.CustomerDashboard-sectionTitle {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+  color: #2a5298;
+}
+
+/* ---------- Table ---------- */
+.CustomerDashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.CustomerDashboard-table th,
+.CustomerDashboard-table td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.CustomerDashboard-table th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.CustomerDashboard-linkBtn {
+  background: none;
+  border: none;
+  color: #2a5298;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s ease;
+
+  /* new additions */
+  text-align: left;        /* align text to the left */
+  white-space: normal;     /* allow wrapping instead of one long line */
+  word-break: break-word;  /* break long words if needed */
+  display: inline-block;   /* ensures width can wrap text */
+  line-height: 1.3;        /* optional: nicer spacing between wrapped lines */
+  max-width: 180px;        /* optional: limit width so long names wrap to 2 lines */
+}
+
+.CustomerDashboard-linkBtn:hover {
+  color: #1e3c72;
+  text-decoration: underline;
+}
+
+/* ---------- Buttons ---------- */
+.CustomerDashboard-downloadBtn,
+.CustomerDashboard-backBtn,
+.CustomerDashboard-dashboardBtn {
+  display: inline-block;
+  background: #2a5298;
+  color: #fff;
+  border: none;
+  padding: 0.7rem 1.4rem;
+  margin-top: 1.2rem;
+  margin-right: 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.CustomerDashboard-downloadBtn:hover,
+.CustomerDashboard-backBtn:hover,
+.CustomerDashboard-dashboardBtn:hover {
+  background: #1e3c72;
+  transform: translateY(-2px);
+}
+
+/* ---------- Details Panel ---------- */
+.CustomerDashboard-details p {
+  margin: 0.4rem 0;
+  font-size: 1rem;
+}
+
+.CustomerDashboard-error {
+  color: #b91c1c;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .CustomerDashboard-container {
+    flex-direction: column;
+  }
+
+  .CustomerDashboard-sidebar {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-around;
+    position: relative;
+    box-shadow: none;
+  }
+
+  .CustomerDashboard-dashboard {
+    padding: 1.5rem;
+  }
+}
+.CustomerDashboard-mainCard {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+
+.CustomerDashboard-card-list
+ {
+  flex: 1 1 45%;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.CustomerDashboard-card-details {
+  flex: 1 1 25%;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease-in-out;
+}
+
+.CustomerDashboard-card-details:hover {
+  transform: translateY(-5px);
+}
+
+.CustomerDashboard-card-details {
+  flex: 1 1 25%;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease-in-out;
+}
+
+.CustomerDashboard-card-details:hover {
+  transform: translateY(-5px);
+}
+
+.CustomerDashboard-cardTitle {
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 8px;
+}
+
+.CustomerDashboard-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: #555;
+}
+
+.CustomerDashboard-details p {
+  margin: 0;
+  padding: 8px 0;
+  border-left: 3px solid #007bff;
+  padding-left: 10px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.CustomerDashboard-details p strong {
+  color: #222;
+  font-weight: 500;
+}
+
+.CustomerDashboard-loyalty-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background-color: #28a745; /* Green for Standard Member */
+  border-radius: 12px;
+  line-height: 1;
+}
+
+.CustomerDashboard-loyalty-badge[data-points="Gold Member"] {
+  background-color: #ffc107; /* Gold for Gold Member */
+  color: #333;
+}
+
+.CustomerDashboard-card-graph {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f1f3f5;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.CustomerDashboard-details p {
+  margin: 0;
+  padding: 8px 0;
+  border-left: 3px solid #007bff;
+  padding-left: 10px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+.CustomerDashboard-details p strong {
+  color: #222;
+  font-weight: 500;
+}
+
+.CustomerDashboard-card-graph {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f1f3f5;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+/* Main card layout */
+.CustomerDashboard-mainCard {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+
+/* List card (wider) */
+.CustomerDashboard-listCard {
+  flex: 2 1 65%;
+}
+
+/* Details card (smaller) */
+.CustomerDashboard-detailsCard {
+  flex: 1 1 30%;
+  background-color: #f9f9f9;
+  border-left: 4px solid #4caf50; /* Highlight border */
+  padding: 15px;
+}
+
+/* Highlight loyalty points */
+.CustomerDashboard-loyaltyPoints {
+  font-size: 20px;
+  font-weight: 700;
+  color: #4caf50; /* Green color */
+  margin-top: 15px;
+}
+h1.-titleCustomerDashboard {
+  font-size: 2vw;
+  text-align: center; /* Center text */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-weight: bold;
+  color: #d19704;
+  margin: 0;
+  padding: 10px;
+}
+.CustomerDashboard-actions {
+  display: flex;
+  gap: 8px;              /* space between the two icons */
+  justify-content: center;
+  align-items: center;
+}
+
+.CustomerDashboard-iconBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;      /* size of the icon */
+  color: #4caf50;         /* default color (edit) */
+  transition: color 0.2s;
+}
+
+.CustomerDashboard-iconBtn:hover {
+  color: #2e7d32;         /* darker on hover */
+}
+
+.CustomerDashboard-iconBtn.delete {
+  color: #f44336;         /* red for delete */
+}
+
+.CustomerDashboard-iconBtn.delete:hover {
+  color: #c62828;         /* darker red on hover */
+}
+.CustomerDashboard-detailsLayout {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.CustomerDashboard-info {
+  flex: 1;
+}
+
+.CustomerDashboard-loyalty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+
+.CustomerDashboard-points {
+  font-size: 3rem;          /* BIG number */
+  font-weight: 700;
+  color: #2a5298;
+  line-height: 1;
+}
+
+.CustomerDashboard-loyalty-badge {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background-color: #14fc0c;
+  font-weight: 600;
+}
+
+.CustomerDashboard-actionsNav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.CustomerDashboard-actionsNav button {
+  background-color: #2a5298;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.CustomerDashboard-actionsNav button:hover {
+  background-color: #1d3970;
+}
+.CustomerDashboard-redeemBtn {
+  margin-top: 10px;
+  background-color: #e53935; /* red button */
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+.CustomerDashboard-redeemBtn:hover {
+  background-color: #c62828;
+}
+
+.CustomerDashboard-modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.CustomerDashboard-modal {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  width: 300px;
+  max-width: 90%;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.CustomerDashboard-modal input {
+  width: 100%;
+  margin: 10px 0;
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.CustomerDashboard-modalActions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.CustomerDashboard-modalActions button {
+  flex: 1;
+  padding: 6px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.CustomerDashboard-modalActions button:first-child {
+  background-color: #2a5298;
+  color: #fff;
+}
+
+.CustomerDashboard-modalActions button:last-child {
+  background-color: #aaa;
+  color: #fff;
+}

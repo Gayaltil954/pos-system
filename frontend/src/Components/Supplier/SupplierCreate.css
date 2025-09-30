@@ -1,0 +1,173 @@
+/* ====== Container ====== */
+.SupplierCreate-container {
+  max-width: 95%;
+  margin: 20px auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.SupplierCreate-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.SupplierCreate-header h1 {
+  font-size: 28px;
+  color: #1E5B66; /* Deep Teal */
+}
+
+/* ====== Card ====== */
+.SupplierCreate-card {
+  background: #D1A380; /* Warm Beige */
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* ====== Form Group ====== */
+.SupplierCreate-formGroup {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.SupplierCreate-formGroup label {
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #1E5B66; /* Deep Teal */
+}
+
+.SupplierCreate-formGroup input,
+.SupplierCreate-formGroup textarea,
+.SupplierCreate-formGroup select {
+  padding: 10px;
+  border: 1px solid #8ED1D4; /* Light Aqua */
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+  background: #F5DDCA; /* Light Sand */
+}
+
+.SupplierCreate-formGroup input:focus,
+.SupplierCreate-formGroup textarea:focus,
+.SupplierCreate-formGroup select:focus {
+  border-color: #F4A300; /* Bright Orange focus */
+  box-shadow: 0 0 6px rgba(244, 163, 0, 0.2);
+}
+
+.SupplierCreate-formGroup textarea {
+  resize: vertical;
+}
+
+/* ====== Product Rows ====== */
+.SupplierCreate-productRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  background: #8ED1D4; /* Light Aqua */
+  padding: 10px;
+  border-radius: 10px;
+  align-items: center;
+}
+
+.SupplierCreate-productRow input {
+  flex: 1 1 120px;
+}
+
+/* ====== Add/Delete Product Buttons ====== */
+.SupplierCreate-addProduct,
+.SupplierCreate-deleteProduct {
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #fff;
+  transition: 0.2s ease;
+}
+
+.SupplierCreate-addProduct {
+  background: #F4A300; /* Bright Orange */
+}
+
+.SupplierCreate-addProduct:hover {
+  background: #FFD06F; /* Soft Yellow hover */
+}
+
+.SupplierCreate-deleteProduct {
+  background: #1E5B66; /* Deep Teal */
+  flex: 0 0 auto;
+}
+
+.SupplierCreate-deleteProduct:hover {
+  background: #8ED1D4; /* Light Aqua hover */
+}
+
+/* ====== Submit Button ====== */
+button[type="submit"] {
+  margin-top: 10px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  background: #1E5B66; /* Deep Teal */
+  color: #FFD06F; /* Soft Yellow text */
+  transition: 0.2s ease;
+}
+
+button[type="submit"]:hover {
+  background: #8ED1D4; /* Light Aqua hover */
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+  .SupplierCreate-productRow {
+    flex-direction: column;
+  }
+
+  .SupplierCreate-productRow input {
+    flex: 1 1 100%;
+  }
+}
+
+/* ====== Supplier Buttons ====== */
+.SupplierCreate-button {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.SupplierCreate-buttonPrimary {
+  background: #1E5B66; /* Deep Teal */
+  color: #FFD06F; /* Soft Yellow */
+}
+
+.SupplierCreate-buttonPrimary:hover {
+  background: #8ED1D4; /* Light Aqua */
+  color: #1E5B66;
+}
+
+.SupplierCreate-buttonSecondary {
+  background: #D1A380; /* Warm Beige */
+  color: #1E5B66;
+  border: 1px solid #8ED1D4; /* Light Aqua */
+}
+
+.SupplierCreate-buttonSecondary:hover {
+  background: #F5DDCA; /* Light Sand */
+}
+

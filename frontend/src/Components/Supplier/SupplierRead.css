@@ -1,0 +1,178 @@
+/* ====== Container ====== */
+.SupplierRead-card {
+  max-width: 95%;
+  margin: 20px auto;
+  padding: 20px;
+  background: #D1A380; /* Warm Beige */
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ====== Header ====== */
+.SupplierRead-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.SupplierRead-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1E5B66; /* Deep Teal */
+}
+
+/* ====== Table Wrapper ====== */
+.SupplierRead-tableWrapper {
+  overflow-x: auto;
+  max-height: 600px;
+}
+
+.SupplierRead-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: #F5DDCA; /* Light Sand */
+}
+
+.SupplierRead-table thead {
+  background: #8ED1D4; /* Light Aqua */
+}
+
+.SupplierRead-table th,
+.SupplierRead-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #1E5B66; /* Deep Teal */
+}
+
+.SupplierRead-table th {
+  font-weight: 600;
+  color: #1E5B66; /* Deep Teal */
+}
+
+.SupplierRead-table tr:hover {
+  background: #FFD06F; /* Soft Yellow */
+  transition: 0.2s ease;
+}
+
+.SupplierRead-noData {
+  text-align: center;
+  font-style: italic;
+  padding: 18px;
+  color: #1E5B66; /* Deep Teal */
+}
+
+/* ====== Editable Inputs ====== */
+.SupplierRead-table input,
+.SupplierRead-table select {
+  padding: 6px 8px;
+  border: 1px solid #8ED1D4; /* Light Aqua */
+  border-radius: 6px;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+}
+
+.SupplierRead-table input:focus,
+.SupplierRead-table select:focus {
+  border-color: #F4A300; /* Bright Orange */
+  box-shadow: 0 0 4px rgba(244, 163, 0, 0.2);
+}
+
+/* ====== Buttons ====== */
+.SupplierRead-btn {
+  border: none;
+  padding: 6px 10px;
+  margin: 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.SupplierRead-btn.edit {
+  background: #1E5B66; /* Deep Teal */
+  color: #FFD06F; /* Soft Yellow */
+}
+
+.SupplierRead-btn.edit:hover {
+  background: #8ED1D4; /* Light Aqua */
+}
+
+.SupplierRead-btn.delete {
+  background: #F4A300; /* Bright Orange */
+  color: #fff;
+}
+
+.SupplierRead-btn.delete:hover {
+  background: #FFD06F; /* Soft Yellow */
+}
+
+/* ====== Status Badges ====== */
+.SupplierRead-statusBadge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+  text-align: center;
+}
+
+.SupplierRead-statusBadge.delivered {
+  background: #8ED1D4; /* Light Aqua */
+  color: #1E5B66; /* Deep Teal */
+}
+
+.SupplierRead-statusBadge.pending {
+  background: #FFD06F; /* Soft Yellow */
+  color: #1E5B66;
+}
+
+.SupplierRead-statusBadge.delayed {
+  background: #F4A300; /* Bright Orange */
+  color: #fff;
+}
+
+/* ====== Popup Alert ====== */
+.SupplierRead-popupAlert {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  animation: fadeInOut 2s ease forwards;
+}
+
+.SupplierRead-popupAlert.success {
+  background: #1E5B66; /* Deep Teal */
+}
+
+.SupplierRead-popupAlert.error {
+  background: #F4A300; /* Bright Orange */
+}
+
+/* ====== Popup Animation ====== */
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+}
