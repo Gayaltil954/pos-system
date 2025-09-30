@@ -195,3 +195,11 @@
   outline: none;
   border-color: #3498db;
 }
+.CustomerDashboard-card-graph {
+  margin-top: 20px;
+}
+
+.CustomerDashboard-card-graph h4 {
+  margin: 15px 0 10px;
+}
+

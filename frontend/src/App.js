@@ -30,6 +30,9 @@ import SupplierRead from './Components/Supplier/SupplierRead.jsx';
 // ✅ Customer Management
 import CusPage from './Components/cusManagement/cusPage.jsx';
 import CusPopUp from './Components/cusManagement/cusPopUp.jsx';
+import CusNavi from './Components/Navigation/CusNavi.jsx';  
+import CusPurchaseHistory from './Components/cusManagement/CusPurchaseHistory.jsx';
+import CusPromotion from  './Components/cusManagement/CusPromotion.jsx';
 
 // ✅ Inventory Management
 import InventoryDashboard from './Components/inventory/InventoryDashboard.jsx';
@@ -58,6 +61,10 @@ function App() {
       {/* 🔹 Customer Management */}
       <Route path="/customers" element={<CusPage />} />
       <Route path="/customer-popup" element={<CusPopUp />} />
+      <Route path="/customer-navigation" element={<CusNavi />} />
+      <Route path="/CusPurchaseHistory" element={<CusPurchaseHistory />} />
+      <Route path="/CusPurchaseHistory/:customerId" element={<CusPurchaseHistory />} />
+      <Route path="/CusPromotion" element={<CusPromotion />} />
 
       {/* 🔹 Employee Management (nested under /employee) */}
       <Route path="/employee" element={<DashboardLayout />}>

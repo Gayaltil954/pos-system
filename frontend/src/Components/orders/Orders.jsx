@@ -68,82 +68,83 @@ const Orders = () => {
       ) : (
         <table className="orders-table">
           <thead>
-            <tr>
-              <th>#</th>
-              <th>Bill Number</th>
-              <th>Date</th>
-              <th>Cashier ID</th>
-              <th>Order Type</th>
-              <th>Table Number</th>
-              <th>Items</th>
-              <th>Subtotal</th>
-              <th>Discount</th>
-              <th>Coupon</th>
-              <th>Total</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((order, idx) => (
-              <tr key={order._id}>
-                <td>{idx + 1}</td>
-                <td>{order.billNumber}</td>
-                <td>{new Date(order.date).toLocaleString()}</td>
-                <td>{order.cashierId}</td>
+  <tr>
+    <th>#</th>
+    <th>Bill Number</th>
+    <th>Date</th>
+    <th>Cashier ID</th>
+    <th>Customer</th>   {/* ✅ New column */}
+    <th>Order Type</th>
+    <th>Table Number</th>
+    <th>Items</th>
+    <th>Subtotal</th>
+    <th>Discount</th>
+    <th>Coupon</th>
+    <th>Total</th>
+    <th>Actions</th>
+  </tr>
+</thead>
+<tbody>
+  {orders.map((order, idx) => (
+    <tr key={order._id}>
+      <td>{idx + 1}</td>
+      <td>{order.billNumber}</td>
+      <td>{new Date(order.date).toLocaleString()}</td>
+      <td>{order.cashierId}</td>
+      
+      {/* ✅ Show Customer Info */}
+      <td>
+  {order.customerId
+    ? `${order.customerId.Cname} (${order.customerId.Cphone})`
+    : "N/A"}
+</td>
 
-                {/* Editable Order Type */}
-                <td>
-                  <select
-                    value={order.orderType}
-                    onChange={(e) => handleOrderTypeChange(idx, e.target.value)}
-                  >
-                    <option value="Takeaway">Takeaway</option>
-                    <option value="Dine-In">Dine-In</option>
-                  </select>
-                </td>
+      <td>
+        <select
+          value={order.orderType}
+          onChange={(e) => handleOrderTypeChange(idx, e.target.value)}
+        >
+          <option value="Takeaway">Takeaway</option>
+          <option value="Dine-In">Dine-In</option>
+        </select>
+      </td>
 
-                {/* Editable Table Number if Dine-In */}
-                <td>
-                  {order.orderType === "Dine-In" ? (
-                    <input
-                      type="text"
-                      value={order.tableNumber || ""}
-                      placeholder="Enter Table"
-                      onChange={(e) => handleTableChange(idx, e.target.value)}
-                    />
-                  ) : (
-                    "N/A"
-                  )}
-                </td>
+      <td>
+        {order.orderType === "Dine-In" ? (
+          <input
+            type="text"
+            value={order.tableNumber || ""}
+            placeholder="Enter Table"
+            onChange={(e) => handleTableChange(idx, e.target.value)}
+          />
+        ) : (
+          "N/A"
+        )}
+      </td>
 
-                <td>
-                  {order.items.map((item) => (
-                    <div key={item._id}>
-                      {item.itemName} x {item.quantity} (${item.lineTotal})
-                    </div>
-                  ))}
-                </td>
-                <td>${order.subtotal.toFixed(2)}</td>
-                <td>${order.discount.toFixed(2)}</td>
-                <td>{order.coupon || "N/A"}</td>
-                <td>${order.totalAmount.toFixed(2)}</td>
-                <td>
-                  <button
-                    className="update-btn"
-                    onClick={() => handleUpdateOrder(order)}
-                  >
-                    Update
-                  </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(order._id)}
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+      <td>
+        {order.items.map((item) => (
+          <div key={item._id}>
+            {item.itemName} x {item.quantity} (${item.lineTotal})
+          </div>
+        ))}
+      </td>
+      <td>${order.subtotal.toFixed(2)}</td>
+      <td>${order.discount.toFixed(2)}</td>
+      <td>{order.coupon || "N/A"}</td>
+      <td>${order.totalAmount.toFixed(2)}</td>
+      <td>
+        <button className="update-btn" onClick={() => handleUpdateOrder(order)}>
+          Update
+        </button>
+        <button className="delete-btn" onClick={() => handleDelete(order._id)}>
+          Delete
+        </button>
+      </td>
+    </tr>
+  ))}
+</tbody>
+
         </table>
       )}
     </div>

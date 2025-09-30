@@ -1,9 +1,33 @@
 //cusController.js
 const { json } = require("express");
+const mongoose = require("mongoose");
 const Customer = require("../../Model/cusModel/cusModel.js");
+const Billing = require("../../Model/Billing/BillingModel.js");
 
+// Get bills by customerId
+const getBillsByCustomerId = async (req, res) => {
+  try {
+    const { customerId } = req.body;
 
+    if (!customerId) {
+      return res.status(400).json({ message: "customerId is required" });
+    }
 
+    // Find bills and populate customer details
+    const bills = await Billing.find({ customerId }).populate("customerId");
+
+    if (!bills || bills.length === 0) {
+      return res.status(404).json({ message: "No bills found for this customer." });
+    }
+
+    res.status(200).json(bills);
+  } catch (err) {
+    console.error("Error fetching bills by customerId:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+//get all function
 const getAllCustomers = async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 10; // default 10
@@ -171,9 +195,6 @@ const addPoint = async (req, res) => {
 
       await transporter.sendMail(mailOptions);
     }
-
-
-
     return res.status(200).json({
       message: "Points updated and email sent successfully",
       customer
@@ -194,7 +215,8 @@ module.exports = {
   updateCustomer,
   deleteCustomer,
   getCustomerByPhone,
-  addPoint
+  addPoint,
+  getBillsByCustomerId
 };
 
 

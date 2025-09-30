@@ -12,6 +12,9 @@ router.put("/:cid", cusController.updateCustomer);
 router.delete("/:cid", cusController.deleteCustomer);
 router.post("/cusSearch", cusController.getCustomerByPhone);
 router.post("/addPoint", cusController.addPoint);
+router.post("/billsByCustomer", cusController.getBillsByCustomerId);
+
+
 
 
 console.log("Router initialized for customers");

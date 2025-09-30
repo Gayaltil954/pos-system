@@ -1,10 +1,33 @@
 const Billing = require("../../Model/Billing/BillingModel");
+const cusmodel = require("../../Model/cusModel/cusModel"); //***add customer model
+
+
+
+// Get all bills
+// const getAllBills = async (req, res, next) => {
+//     let bills;
+//     try {
+//         bills = await Billing.find();
+//     } catch (err) {
+//         console.error(err);
+//         return res.status(500).json({ message: "Server error" });
+//     }
+
+//     if (!bills || bills.length === 0) {
+//         return res.status(404).json({ message: "No bills found" });
+//     }
+
+//     return res.status(200).json({ bills });
+// };
 
 // Get all bills
 const getAllBills = async (req, res, next) => {
     let bills;
     try {
-        bills = await Billing.find();
+        bills = await Billing.find()
+            .populate("customerId", "Cname Cphone"); //***populate customer details
+        // console.log(bills);
+        
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Server error" });
@@ -32,7 +55,7 @@ const addBills = async (req, res, next) => {
         paymentMethod,
         amountPaid,
         changeDue,
-        customerId,
+        customerId,//* */ //** */
         status,
     } = req.body;
 
@@ -41,6 +64,8 @@ const addBills = async (req, res, next) => {
     try {
         // Find the last bill to get the number
         const lastBill = await Billing.findOne().sort({ _id: -1 }); // latest bill
+        const customer_id = await cusmodel.findById(customerId); //***get customer by id
+
         let lastNumber = 0;
 
         if (lastBill && lastBill.billNumber) {
@@ -66,9 +91,10 @@ const addBills = async (req, res, next) => {
             paymentMethod,
             amountPaid,
             changeDue,
-            customerId,
+            customerId: customer_id ? customer_id._id : null, //** */ Associate customer if exists
             status,
         });
+
 
         await bill.save();
     } catch (err) {
@@ -122,7 +148,7 @@ const updatebill = async (req, res, next) => {
         paymentMethod,
         amountPaid,
         changeDue,
-        customerId,
+        customerId,//** */ //** */
         status,
     } = req.body;
     
