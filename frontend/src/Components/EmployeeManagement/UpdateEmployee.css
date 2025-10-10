@@ -1,0 +1,102 @@
+/* Container */
+.UpdateEmployee-container {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 40px 50px;
+  background-color: #F5DDCA; /* Light Sand */
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.UpdateEmployee-container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* Title */
+.UpdateEmployee-title {
+  text-align: center;
+  color: #1E5B66; /* Deep Teal */
+  margin-bottom: 25px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Messages */
+.UpdateEmployee-message {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 500;
+  color: #1E5B66; /* Deep Teal for messages */
+  font-size: 16px;
+}
+
+/* Form */
+.UpdateEmployee-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.UpdateEmployee-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.UpdateEmployee-form-group label {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #1E5B66; /* Deep Teal */
+  font-size: 15px;
+}
+
+.UpdateEmployee-form-group input,
+.UpdateEmployee-form-group select,
+.UpdateEmployee-form-group textarea {
+  padding: 12px 15px;
+  border: 1px solid #8ED1D4; /* Aqua border */
+  border-radius: 10px;
+  outline: none;
+  font-size: 15px;
+  background-color: #ffffff;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.UpdateEmployee-form-group input:focus,
+.UpdateEmployee-form-group select:focus,
+.UpdateEmployee-form-group textarea:focus {
+  border-color: #1E5B66; /* Deep Teal focus */
+  box-shadow: 0 0 8px rgba(30, 91, 102, 0.3);
+}
+
+.UpdateEmployee-form-group textarea {
+  resize: none;
+  min-height: 80px;
+}
+
+/* Button */
+.UpdateEmployee-btn {
+  padding: 14px;
+  background-color: #F4A300; /* Bright Orange */
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.UpdateEmployee-btn:hover {
+  background-color: #FFD06F; /* Soft Yellow */
+  color: #1E5B66; /* Deep Teal text */
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.UpdateEmployee-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}

@@ -1,0 +1,163 @@
+/* ====== Container ====== */
+.supCreate-container {
+  max-width: 95%;
+  margin: 20px auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.supCreate-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.supCreate-header h1 {
+  font-size: 28px;
+  color: #38220f; /* Deep Dark Brown */
+}
+
+/* ====== Card ====== */
+.supCreate-card {
+  background: #ece0d1; /* Light Cream */
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(56, 34, 15, 0.15);
+}
+
+/* ====== Form Group ====== */
+.supCreate-form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.supCreate-form-group label {
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #634832; /* Dark Brown */
+}
+
+.supCreate-form-group input,
+.supCreate-form-group textarea,
+.supCreate-form-group select {
+  padding: 10px;
+  border: 1px solid #967259; /* Medium Brown */
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+  background: #dbc1ac; /* Soft Warm Accent */
+  color: #38220f; /* Deep Dark Brown text */
+}
+
+.supCreate-form-group input:focus,
+.supCreate-form-group textarea:focus,
+.supCreate-form-group select:focus {
+  border-color: #634832; /* Dark Brown focus */
+  box-shadow: 0 0 6px rgba(99, 72, 50, 0.2);
+}
+
+.supCreate-form-group textarea {
+  resize: vertical;
+}
+
+/* ====== Product Rows ====== */
+.supCreate-product-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  background: #dbc1ac; /* Soft Warm Accent */
+  padding: 10px;
+  border-radius: 10px;
+  align-items: center;
+}
+
+.supCreate-product-row input {
+  flex: 1 1 120px;
+}
+
+/* ====== Add/Delete Product Buttons ====== */
+.supCreate-add-product,
+.supCreate-delete-product {
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #fff;
+  transition: 0.2s ease;
+}
+
+.supCreate-add-product {
+  background: #967259; /* Medium Brown */
+}
+
+.supCreate-add-product:hover {
+  background: #634832; /* Dark Brown hover */
+}
+
+.supCreate-delete-product {
+  background: #38220f; /* Deep Dark Brown */
+  flex: 0 0 auto;
+}
+
+.supCreate-delete-product:hover {
+  background: #967259; /* Medium Brown hover */
+}
+
+/* ====== Base Button ====== */
+.SupplierCreate-button,
+button[type="submit"] {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border: none;
+  color: #fff;
+}
+
+/* ====== Primary Submit Button ====== */
+button[type="submit"] {
+  background: #38220f; /* Deep Dark Brown */
+}
+
+button[type="submit"]:hover:not(:disabled) {
+  background: #634832; /* Dark Brown hover */
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ====== Secondary Button ====== */
+.SupplierCreate-buttonSecondary {
+  background: #dbc1ac; /* Soft Warm Accent */
+  color: #38220f; /* Deep Dark Brown text */
+  border: 1px solid #967259; /* Medium Brown border */
+}
+
+.SupplierCreate-buttonSecondary:hover:not(:disabled) {
+  background: #ece0d1; /* Light Cream on hover */
+}
+
+.SupplierCreate-buttonSecondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+  .supCreate-product-row {
+    flex-direction: column;
+  }
+
+  .supCreate-product-row input {
+    flex: 1 1 100%;
+  }
+}

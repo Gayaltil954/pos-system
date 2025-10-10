@@ -1,4 +1,5 @@
 const Billing = require("../../Model/Billing/BillingModel");
+const { sendEmail } = require("../../services/emailService"); // <-- create this service
 
 // Get all bills
 const getAllBills = async (req, res, next) => {
@@ -19,45 +20,50 @@ const getAllBills = async (req, res, next) => {
 
 // Add a new bill
 const addBills = async (req, res, next) => {
-    const {
-        billNumber,
-        date,
-        cashierId,
-        orderType,
-        tableNumber,
-        items,
-        subtotal,
-        discount,
-        tax,
-        totalAmount,
-        paymentMethod,
-        amountPaid,
-        changeDue,
-        customerId,
-        status,
-    } = req.body;
+
+    const { email, ...orderData } = req.body;
+
 
     let bill;
 
     try {
+        // Find the last bill to get the number
+        const lastBill = await Billing.findOne().sort({ _id: -1 }); // latest bill
+        let lastNumber = 0;
+
+        if (lastBill && lastBill.billNumber) {
+            // Extract numeric part from BILL-xxxx
+            lastNumber = parseInt(lastBill.billNumber.split("-")[1], 10);
+        }
+
+        // Increment by 1 and pad with zeros
+        const newBillNumber = `BILL-${String(lastNumber + 1).padStart(4, "0")}`;
+
+         // Create new bill
         bill = new Billing({
-            billNumber,
-            date,
-            cashierId,
-            orderType,
-            tableNumber,
-            items,
-            subtotal,
-            discount,
-            tax,
-            totalAmount,
-            paymentMethod,
-            amountPaid,
-            changeDue,
-            customerId,
-            status,
+        billNumber: newBillNumber,
+        ...orderData, // spread all remaining order fields
         });
         await bill.save();
+
+         // ✅ Send email if provided
+    if (email) {
+      await sendEmail(
+        email,
+        "Your Receipt - CafePOS ☕",
+        "Thank you for your payment!",
+        `
+          <h2>Receipt</h2>
+          <p><strong>Bill Number:</strong> ${bill.billNumber}</p>
+          <p><strong>Date:</strong> ${bill.date}</p>
+          <p><strong>Order Type:</strong> ${bill.orderType}</p>
+          <p><strong>Total:</strong> ${bill.totalAmount}</p>
+          <p><strong>Amount Paid:</strong> ${bill.amountPaid}</p>
+          <p><strong>Change Due:</strong> ${bill.changeDue}</p>
+        `
+      );
+    }
+
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Server error" });
@@ -67,8 +73,13 @@ const addBills = async (req, res, next) => {
         return res.status(404).json({ message: "Unable to add bill" });
     }
 
-    return res.status(200).json({ bill });
+  return res.status(200).json({
+    bill,
+    message: "Bill added successfully" + (email ? " and email sent" : ""),
+  });
+
 };
+
 
 // Get bill by ID
 const getById = async (req, res, next) => {
@@ -90,6 +101,67 @@ const getById = async (req, res, next) => {
     return res.status(200).json({ bill });
 };
 
+//Update details
+const updatebill = async (req, res, next) => {
+
+    const id = req.params.id;
+    const {
+        billNumber,
+        date,
+        cashierId,
+        orderType,
+        tableNumber,
+        items,
+        subtotal,
+        discount,
+        tax,
+        totalAmount,
+        paymentMethod,
+        amountPaid,
+        changeDue,
+        customerId,
+        status,
+    } = req.body;
+    
+    let bills;
+
+    try {
+        bills = await Billing.findByIdAndUpdate(id,
+            {billNumber: billNumber, date: date, cashierId: cashierId, orderType: orderType, tableNumber: tableNumber, 
+                items: items, subtotal: subtotal, discount: discount, 
+                tax: tax, totalAmount: totalAmount, paymentMethod: paymentMethod, amountPaid: amountPaid, changeDue: changeDue, 
+                customerId: customerId, status: status});
+            bills = await bill.save();
+    }catch(err) {
+        console.log(err);
+    }
+    if (!bills) {
+        return res.status(404).json({ message: "Unable to update user details" });
+    }
+
+    return res.status(200).json({ bills });
+
+};
+
+// Delete bill details
+
+const deletebill = async (req, res, next) => {
+    const id = req.params.id;
+
+    let bill;
+
+    try{
+        bill = await Billing.findByIdAndDelete(id)
+    }catch (err){
+        console.log(err);
+    }
+    if (!bill) {
+        return res.status(404).json({ message: "Unable to delete" });
+    }
+
+    return res.status(200).json({ bill});
+}
+
 
 
 // Export functions
@@ -97,4 +169,6 @@ module.exports = {
     getAllBills,
     addBills,
     getById,
+    updatebill,
+    deletebill,
 };

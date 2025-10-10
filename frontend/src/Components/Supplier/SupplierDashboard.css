@@ -1,0 +1,307 @@
+/* ====== Page container ====== */
+.SupplierDashboard-container {
+  display: flex;
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #ece0d1; /* Light Cream */
+  color: #38220f; /* Deep Dark Brown */
+}
+
+/* Sidebar */
+.SupplierDashboard-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 100vh;
+  background: #dbc1ac; /* Soft Warm Accent */
+  display: flex;
+  flex-direction: column;
+  padding: 25px 15px;
+  box-shadow: 2px 0 6px rgba(56,34,15,0.2);
+  z-index: 1000;
+}
+
+.SupplierDashboard-sidebarTitle {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #38220f;
+  text-align: center;
+}
+
+.SupplierDashboard-sidebarLink {
+  display: block;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #38220f;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.SupplierDashboard-sidebarLink:hover,
+.SupplierDashboard-sidebarLink.active {
+  background: #967259; /* Medium Brown hover */
+  color: #ece0d1; /* Light text */
+}
+
+/* Main Dashboard */
+.SupplierDashboard-dashboard {
+  margin-left: 250px;
+  padding: 25px;
+  overflow-y: auto;
+  height: 100vh;
+  width: calc(100% - 250px);
+  box-sizing: border-box;
+}
+
+/* Header */
+.SupplierDashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  background: linear-gradient(90deg, #967259, #634832); /* Gradient Browns */
+  color: #ece0d1;
+  border-radius: 10px;
+  margin-bottom: 30px;
+  box-shadow: 0 3px 8px rgba(56,34,15,0.3);
+}
+
+.SupplierDashboard-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Search Bar */
+.SupplierDashboard-searchContainer {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.SupplierDashboard-searchContainer input {
+  width: 280px;
+  padding: 10px 14px;
+  border: 1px solid #967259;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+  color: #38220f;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.SupplierDashboard-searchContainer input:focus {
+  border-color: #634832;
+  box-shadow: 0 0 4px rgba(99,72,50,0.4);
+}
+
+/* Sections */
+.SupplierDashboard-section {
+  margin-bottom: 35px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #967259;
+}
+
+.SupplierDashboard-section h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: #38220f;
+  border-left: 4px solid #967259;
+  padding-left: 10px;
+}
+
+/* Tables */
+.SupplierDashboard-dashboardTableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.SupplierDashboard-dashboardTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #dbc1ac;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(56,34,15,0.2);
+  min-width: 600px;
+}
+
+.SupplierDashboard-dashboardTable th,
+.SupplierDashboard-dashboardTable td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #967259;
+  font-size: 14px;
+  color: #38220f;
+}
+
+.SupplierDashboard-dashboardTable th {
+  background: #634832;
+  font-weight: 600;
+  font-size: 13px;
+  color: #ece0d1;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.SupplierDashboard-dashboardTable tr:hover td {
+  background: #ece0d1;
+}
+
+/* Charts Row */
+.SupplierDashboard-chartsRow {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 35px;
+}
+
+.SupplierDashboard-chartCard {
+  flex: 1 1 45%;
+  min-width: 300px;
+  background: #dbc1ac;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(56,34,15,0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.SupplierDashboard-chartCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(56,34,15,0.2);
+}
+
+.SupplierDashboard-barChart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 250px;
+  overflow-x: auto;
+}
+
+.SupplierDashboard-barWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.SupplierDashboard-bar {
+  width: 36px;
+  background: linear-gradient(180deg, #967259 0%, #634832 100%);
+  border-radius: 6px 6px 0 0;
+  transition: all 0.3s;
+}
+
+.SupplierDashboard-bar:hover {
+  background: linear-gradient(180deg, #38220f 0%, #967259 100%);
+  transform: scaleY(1.1);
+}
+
+.SupplierDashboard-barLabel {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #38220f;
+  text-align: center;
+}
+
+.SupplierDashboard-lineChart {
+  position: relative;
+  height: 200px;
+}
+
+.SupplierDashboard-lineChart svg {
+  width: 120%;
+  height: 210px;
+}
+
+.SupplierDashboard-lineChart polyline {
+  stroke: #38220f;
+  stroke-width: 3;
+  fill: rgba(56,34,15,0.1);
+  transition: all 0.3s;
+}
+
+.SupplierDashboard-lineChart circle {
+  fill: #38220f;
+}
+
+.SupplierDashboard-lineChartLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 8px;
+  color: #38220f;
+}
+
+/* PDF Buttons */
+.SupplierDashboard-pdfButtons {
+  display: flex;
+  gap: 15px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.SupplierDashboard-pdfButtons button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  color: #ece0d1;
+  background: #38220f;
+  box-shadow: 0 3px 6px rgba(56,34,15,0.2);
+}
+
+.SupplierDashboard-pdfButtons button:hover {
+  background: #634832;
+  color: #ece0d1;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(56,34,15,0.3);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .SupplierDashboard-chartCard {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .SupplierDashboard-container {
+    flex-direction: column;
+  }
+
+  .SupplierDashboard-sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 15px 10px;
+  }
+
+  .SupplierDashboard-dashboard {
+    margin-left: 0;
+    padding: 15px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .SupplierDashboard-chartsRow {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .SupplierDashboard-searchContainer input {
+    width: 100%;
+  }
+}

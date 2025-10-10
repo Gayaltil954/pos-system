@@ -1,0 +1,43 @@
+/* Dashboard Layout container */
+.DashboardLayout-container {
+  display: flex;
+  width: 100%;
+  background-color: #8ED1D4; /* Light Aqua background */
+}
+
+/* Main content area */
+.DashboardLayout-content {
+  flex: 1;
+  margin-left: 250px; /* must match sidebar width */
+  padding: 20px;
+  background-color: #F5DDCA; /* Light Sand */
+  min-height: 100vh;
+  overflow-y: auto;
+
+  /* Soft shadow for separation */
+  box-shadow: inset 2px 0 6px rgba(0, 0, 0, 0.08);
+  border-left: 3px solid #1E5B66; /* Deep Teal */
+}
+
+/* Optional headings inside content */
+.DashboardLayout-content h1,
+.DashboardLayout-content h2,
+.DashboardLayout-content h3 {
+  color: #1E5B66; /* Deep Teal */
+}
+
+/* Buttons inside dashboard */
+.DashboardLayout-content button {
+  background-color: #F4A300; /* Bright Orange */
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.DashboardLayout-content button:hover {
+  background-color: #FFD06F; /* Soft Yellow hover */
+  color: #1E5B66; /* Deep Teal text */
+}
