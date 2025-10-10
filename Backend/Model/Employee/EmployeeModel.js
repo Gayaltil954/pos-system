@@ -1,4 +1,4 @@
-// EmployeeModel.js
+// Backend/Model/Employee/EmployeeModel.js
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
@@ -36,7 +36,23 @@ const EmployeeSchema = new Schema({
     Add_Image: {
         type: String,
         required: true
+    },
+    qrCode: {
+        type: String,
+        required: true
+    },
+    basicSalary: {
+        type: Number,
+        required: true
+    },
+    otRate: {
+        type: Number,
+        required: true
+    },
+    joinDate: {
+        type: Date,
+        default: Date.now
     }
-});
+}, { timestamps: true });
 
 module.exports = mongoose.model('EmployeeModel', EmployeeSchema);

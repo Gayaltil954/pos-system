@@ -1,120 +1,191 @@
-/* Container */
 .ViewEmployee-container {
-  max-width: 1200px;
-  margin: 40px auto;
-  padding: 20px;
-  background-color: #fefefe;
-  border-radius: 15px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  text-align: center;
+    padding: 20px;
+    background: #f8f9fa;
+    min-height: 100vh;
 }
 
-/* Heading */
-.ViewEmployee-container h2 {
-  color: #134e4a; /* Deep Teal */
-  margin-bottom: 25px;
-  font-size: 28px;
-  font-weight: 700;
+.ViewEmployee-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
 }
 
-/* Employee Table */
+.ViewEmployee-header h2 {
+    color: #333;
+    margin: 0;
+}
+
+.ViewEmployee-addBtn {
+    background: #28a745;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.ViewEmployee-addBtn:hover {
+    background: #218838;
+}
+
+.ViewEmployee-table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
 .ViewEmployee-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 0 auto;
-  background-color: #ffffff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-}
-
-.ViewEmployee-table th,
-.ViewEmployee-table td {
-  padding: 12px 15px;
-  text-align: center;
-  border-bottom: 1px solid #ddd;
+    width: 100%;
+    border-collapse: collapse;
 }
 
 .ViewEmployee-table th {
-  background-color: #14b8a6; /* Teal */
-  color: #ffffff;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+    background: #343a40;
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
 }
 
-.ViewEmployee-table tbody tr:nth-child(even) {
-  background-color: #f9fafb;
+.ViewEmployee-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #dee2e6;
 }
 
-.ViewEmployee-table tbody tr:hover {
-  background-color: #ecfdf5; /* light mint */
-  transition: 0.3s;
+.ViewEmployee-table tr:hover {
+    background: #f8f9fa;
 }
 
-/* Employee Photo */
 .ViewEmployee-photo {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #14b8a6;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #dee2e6;
 }
 
-/* Buttons */
-.ViewEmployee-updateBtn,
-.ViewEmployee-deleteBtn {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
+.employee-id {
+    font-weight: 600;
+    color: #007bff;
+}
+
+.position {
+    font-weight: 500;
+}
+
+.salary, .ot-rate {
+    font-weight: 600;
+    color: #28a745;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .ViewEmployee-updateBtn {
-  background-color: #14b8a6; /* teal */
-  color: #fff;
-  margin-right: 5px;
+    background: #ffc107;
+    color: #212529;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .ViewEmployee-updateBtn:hover {
-  background-color: #0f766e; /* darker teal */
+    background: #e0a800;
 }
 
 .ViewEmployee-deleteBtn {
-  background-color: #f97316; /* orange */
-  color: #fff;
+    background: #dc3545;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .ViewEmployee-deleteBtn:hover {
-  background-color: #c2410c; /* darker orange */
+    background: #c82333;
 }
 
-/* Error message */
-.ViewEmployee-error {
-  color: #dc2626; /* red */
-  font-weight: bold;
-  margin: 15px 0;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .ViewEmployee-table th,
-  .ViewEmployee-table td {
-    padding: 10px 8px;
-  }
-
-  .ViewEmployee-photo {
-    width: 50px;
-    height: 50px;
-  }
-
-  .ViewEmployee-updateBtn,
-  .ViewEmployee-deleteBtn {
-    padding: 5px 10px;
+.ViewEmployee-idCardBtn {
+    background: #17a2b8;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
     font-size: 12px;
-  }
+    font-weight: 500;
+}
+
+.ViewEmployee-idCardBtn:hover {
+    background: #138496;
+}
+
+.ViewEmployee-qrBtn {
+    background: #6f42c1;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ViewEmployee-qrBtn:hover {
+    background: #5a359c;
+}
+
+.ViewEmployee-error {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 15px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.loading-spinner {
+    text-align: center;
+    padding: 40px;
+    font-size: 18px;
+    color: #666;
+}
+
+.no-data {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .ViewEmployee-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .ViewEmployee-table {
+        font-size: 14px;
+    }
+    
+    .ViewEmployee-table th,
+    .ViewEmployee-table td {
+        padding: 8px 10px;
+    }
 }

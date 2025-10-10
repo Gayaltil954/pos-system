@@ -3,7 +3,7 @@ import './App.css';
 import { Routes, Route } from "react-router-dom";
 import React, { useState } from "react";
 
-// ✅ Employee Management Components
+// Employee Management Components
 import AddEmployee from "./Components/EmployeeManagement/AddEmployee.jsx";
 import ViewEmployee from "./Components/EmployeeManagement/ViewEmployee.jsx";
 import UpdateEmployee from "./Components/EmployeeManagement/UpdateEmployee.jsx";
@@ -13,49 +13,45 @@ import EmployeeAttendance from './Components/EmployeeManagement/Attendance/Emplo
 import EmployeeSalary from './Components/EmployeeManagement/Employee Salary/EmployeeSalary.jsx';
 import Reports from './Components/EmployeeManagement/Reports/Reports.jsx';
 import Account from './Components/EmployeeManagement/Account/Account.jsx';
+import SimpleQRScanner from './Components/EmployeeManagement/Attendance/SimpleQRScanner.jsx';
 
-// ✅ Other Pages / Components
+// New Components
+import QRScanner from './Components/EmployeeManagement/Attendance/QRScanner.jsx';
+import AttendanceRecords from './Components/EmployeeManagement/Attendance/AttendanceRecords.jsx';
+import EmployeeIDCard from './Components/EmployeeManagement/IDCard/EmployeeIDCard.jsx';
+
+// Other Components
 import Login from './Components/login/Login.jsx';
 import Home from './pages/Home.jsx';
 import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
 import HoldOrders from "./Components/orders/holdOrders.jsx";
-
-
-// ✅ Supplier & Navigation
 import SupplierDashboard from './Components/Supplier/SupplierDashboard.jsx';
 import Navigation from './Components/Navigation/Navigation.jsx';
 import SupplierCreate from './Components/Supplier/SupplierCreate.jsx';
 import SupplierRead from './Components/Supplier/SupplierRead.jsx';
-
-// ✅ Customer Management
 import CusPage from './Components/cusManagement/cusPage.jsx';
 import CusPopUp from './Components/cusManagement/cusPopUp.jsx';
-
-// ✅ Inventory Management
 import InventoryDashboard from './Components/inventory/InventoryDashboard.jsx';
 import InventoryCRUD from './Components/inventory/inventory-crud.jsx';
 import InventoryUpdate from './Components/inventory/inventory-update.jsx';
-import DashboardHome from './Components/EmployeeManagement/Sidebar/DashbordHome.jsx';
 
 function App() {
-
   const [cartItems, setCartItems] = useState([]);
   const [discount, setDiscount] = useState(0);
   const [coupon, setCoupon] = useState(null);
   const [orderType, setOrderType] = useState("Takeaway");
   const [tableNumber, setTableNumber] = useState("");
-  const [holdId, setHoldId] = useState(null); // New state for hold order ID  
-
+  const [holdId, setHoldId] = useState(null);
 
   return (
     <Routes>
-      {/* 🔹 Authentication / Login */}
+      {/* Authentication */}
       <Route path="/" element={<Login />} />
 
-      {/* 🔹 General pages */}
-            <Route
+      {/* General pages */}
+      <Route
         path="/home"
         element={
           <Home
@@ -72,13 +68,15 @@ function App() {
           />
         }
       />
-      <Route path="/payment" element={<Payment             holdId={holdId}
-            setHoldId={setHoldId} 
-            setCartItems={setCartItems}
-            setDiscount={setDiscount}
-            setCoupon={setCoupon}
-            setOrderType={setOrderType}
-            setTableNumber={setTableNumber}/>} />
+      <Route path="/payment" element={<Payment
+        holdId={holdId}
+        setHoldId={setHoldId} 
+        setCartItems={setCartItems}
+        setDiscount={setDiscount}
+        setCoupon={setCoupon}
+        setOrderType={setOrderType}
+        setTableNumber={setTableNumber}
+      />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/navigation" element={<Navigation />} />
@@ -97,30 +95,31 @@ function App() {
         }
       />
 
-
-
-      {/* 🔹 Supplier Management */}
+      {/* Supplier Management */}
       <Route path="/supplier-dashboard" element={<SupplierDashboard />} />
       <Route path="/supplier-create" element={<SupplierCreate />} />
       <Route path="/supplier-read" element={<SupplierRead />} />
 
-      {/* 🔹 Customer Management */}
+      {/* Customer Management */}
       <Route path="/customers" element={<CusPage />} />
       <Route path="/customer-popup" element={<CusPopUp />} />
 
-      {/* 🔹 Employee Management (nested under /employee) */}
+      {/* Employee Management */}
       <Route path="/employee" element={<DashboardLayout />}>
         <Route index element={<DashbordHome />} /> 
         <Route path="add-employee" element={<AddEmployee />} />
         <Route path="viewemployee" element={<ViewEmployee />} />
         <Route path="update-employee/:id" element={<UpdateEmployee />} />
-        <Route path="attendance-status" element={<EmployeeAttendance />} />
+        <Route path="qr-scanner" element={<QRScanner />} />
+        <Route path="attendance-records" element={<AttendanceRecords />} />
         <Route path="salary" element={<EmployeeSalary />} />
         <Route path="reports" element={<Reports />} />
         <Route path="account" element={<Account />} />
+        <Route path="id-card/:id" element={<EmployeeIDCard />} />
+        <Route path="qr-scanner" element={<SimpleQRScanner />} />
       </Route>
 
-      {/* 🔹 Inventory Management */}
+      {/* Inventory Management */}
       <Route path="/inventory" element={<InventoryDashboard />} />
       <Route path="/inventory/crud" element={<InventoryCRUD />} />
       <Route path="/inventory/update/:id" element={<InventoryUpdate />} />
