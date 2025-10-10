@@ -648,7 +648,7 @@ const QRScanner = () => {
                     <li>Each employee can only check in/out once per day</li>
                     <li><strong>Camera automatically turns off after each scan to prevent duplicates</strong></li>
                     <li>Use "Manual Entry" if camera is not working</li>
-                    <li>Use "Refresh Scanner" if scanner stops responding</li>
+                    <li>Use "Refreh Scanner" if scanner stops responding</li>
                     <li>Allow camera permissions when prompted by your browser</li>
                 </ul>
             </div>
