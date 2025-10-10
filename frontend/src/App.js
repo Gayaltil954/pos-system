@@ -21,6 +21,8 @@ import Payment from './Components/payment/payment.jsx';
 import Orders from './Components/orders/Orders.jsx';
 import Dashboard from './Components/Admin/Dashboard.jsx';
 import HoldOrders from "./Components/orders/holdOrders.jsx";
+import Setting from './Components/Settings/setting.jsx';
+
 
 
 // ✅ Supplier & Navigation
@@ -82,6 +84,8 @@ function App() {
       <Route path="/orders" element={<Orders />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/navigation" element={<Navigation />} />
+      <Route path="/settings" element={<Setting />} />
+
       
       <Route
         path="/hold-orders"

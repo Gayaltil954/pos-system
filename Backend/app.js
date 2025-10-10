@@ -1,10 +1,12 @@
 
-
 // app.js (Main Entry Point)
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config(); // ✅ CommonJS style
+
+// IMPORT STRIPE
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const app = express();
 
@@ -16,6 +18,9 @@ const employeeRoutes = require("./Routes/Employee/EmployeeRoutes");
 const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
 const userRoutes = require("./Routes/user/UserRoutes"); // ⬅️ User login/register
 const holdOrdersRoutes = require("./Routes/Orders/holdOrdersRoutes");
+const tableRoutes = require("./Routes/TableRoutes/TableRoutes");// ⬅️ Table routes
+const stripeRoutes = require("./Routes/Stripe/StripeRoutes"); // ⬅️ Stripe routes
+
 
 
 // ✅ Middleware
@@ -35,6 +40,10 @@ app.use("/employee", employeeRoutes);
 app.use("/suppliers", supplierRoutes);
 app.use("/users", userRoutes);
 app.use("/hold-orders", holdOrdersRoutes);
+app.use("/tables", tableRoutes); // ✅ NEW
+app.use("/checkout",stripeRoutes);
+
+
 
 
 // ✅ MongoDB connection (single, clean)

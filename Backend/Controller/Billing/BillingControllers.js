@@ -123,12 +123,14 @@ const updatebill = async (req, res, next) => {
         status,
     } = req.body;
     
-
     let bills;
 
     try {
         bills = await Billing.findByIdAndUpdate(id,
-            {billNumber: billNumber, date: date, cashierId: cashierId, orderType: orderType, tableNumber: tableNumber, items: items, subtotal: subtotal, discount: discount, tax: tax, totalAmount: totalAmount, paymentMethod: paymentMethod, amountPaid: amountPaid, changeDue: changeDue, customerId: customerId, status: status});
+            {billNumber: billNumber, date: date, cashierId: cashierId, orderType: orderType, tableNumber: tableNumber, 
+                items: items, subtotal: subtotal, discount: discount, 
+                tax: tax, totalAmount: totalAmount, paymentMethod: paymentMethod, amountPaid: amountPaid, changeDue: changeDue, 
+                customerId: customerId, status: status});
             bills = await bill.save();
     }catch(err) {
         console.log(err);
