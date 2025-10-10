@@ -67,7 +67,7 @@ const AddEmployee = () => {
         Add_Image: null,
       });
 
-      navigate("/viewemployee");
+      navigate("/employee/viewemployee");
     } catch (error) {
       setMessage(
         "❌ Failed to add employee: " +

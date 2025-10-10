@@ -1,4 +1,5 @@
 import React from "react";
+
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -18,7 +19,7 @@ const Sidebar = () => {
       <div className="sidebar-header">Owner Panel</div>
 
       <nav className="sidebar-nav">
-        <NavLink to="/" end className="sidebar-link">
+        <NavLink to="/employee" end className="sidebar-link">
           <LayoutDashboard size={20} />
           <span>Dashboard</span>
         </NavLink>

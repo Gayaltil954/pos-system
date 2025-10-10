@@ -22,9 +22,13 @@ router.get("/", Employee.getAllEmployees);
 router.get("/:id", Employee.getById);
 
 // ✅ UPDATE
-router.put("/:id", Employee.updateEmployee);
+router.put("/:id", upload.single("Add_Image"), Employee.updateEmployee);
 
 // ✅ DELETE
 router.delete("/:id", Employee.deleteEmployee);
+
+// IoT enrollment helpers
+router.get("/enroll/pending", Employee.listEnrollPending);
+router.post("/enroll/assign", Employee.assignFingerprint);
 
 module.exports = router;

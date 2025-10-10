@@ -4,6 +4,14 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 
 const app = express();
+const http = require("http");
+const server = http.createServer(app);
+const { Server } = require("socket.io");
+const io = new Server(server, { cors: { origin: "*" } });
+app.set("io", io);
+
+
+
 
 // ✅ Import all route modules
 const billingRoutes = require("./Routes/Billing/BillingRoutes");
@@ -12,6 +20,8 @@ const inventoryRoutes = require("./Routes/Inventory/InventoryRoutes"); // normal
 const employeeRoutes = require("./Routes/Employee/EmployeeRoutes");
 const supplierRoutes = require("./Routes/SupplierRoute/SupplierRoutes");
 const userRoutes = require("./Routes/user/UserRoutes"); // ⬅️ User login/register
+const salaryRoutes = require("./Routes/Employee/SalaryRoute");
+const attendanceRoutes = require("./Routes/Employee/AttendanceRoute");
 
 // ✅ Middleware
 app.use(cors());
@@ -28,6 +38,8 @@ app.use("/inventory", inventoryRoutes);
 app.use("/employee", employeeRoutes);
 app.use("/suppliers", supplierRoutes);
 app.use("/users", userRoutes);
+app.use("/salary", salaryRoutes);
+app.use("/attendance", attendanceRoutes);
 
 // ✅ MongoDB connection (single, clean)
 mongoose
@@ -36,7 +48,7 @@ mongoose
   )
   .then(() => {
     console.log("✅ Connected to MongoDB");
-    app.listen(5000, () =>
+    server.listen(5000, () =>
       console.log("🚀 Server running on port 5000")
     );
   })

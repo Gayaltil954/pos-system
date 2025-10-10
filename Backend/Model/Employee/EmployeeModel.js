@@ -36,6 +36,17 @@ const EmployeeSchema = new Schema({
     Add_Image: {
         type: String,
         required: true
+    },
+    // Fingerprint template ID assigned to the sensor (unique per employee)
+    fingerprintId: {
+        type: Number,
+        unique: true,
+        sparse: true
+    },
+    // When true, ESP32 should enroll this employee's fingerprint
+    enrollPending: {
+        type: Boolean,
+        default: true
     }
 });
 

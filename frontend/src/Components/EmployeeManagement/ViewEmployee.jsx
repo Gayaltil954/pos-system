@@ -38,7 +38,7 @@ const ViewEmployee = () => {
   };
 
   const handleUpdate = (id) => {
-    window.location.href = `/update-employee/${id}`;
+    window.location.href = `/employee/update-employee/${id}`;
   };
 
   const getImageSrc = (imgPath) => {

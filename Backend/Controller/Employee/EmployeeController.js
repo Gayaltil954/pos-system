@@ -61,7 +61,8 @@ const addEmployee = async (req, res) => {
       Employee_ID,
       age,
       address,
-      Add_Image
+      Add_Image,
+      enrollPending: true
     });
 
     await employee.save();
@@ -92,8 +93,16 @@ const getById = async (req, res) => {
 const updateEmployee = async (req, res) => {
   try {
     const { id } = req.params;
-    // NOTE: for updating image with file upload, add multer to PUT route too.
-    const employee = await Employee.findByIdAndUpdate(id, req.body, { new: true });
+    // Support image update via multer
+    const update = { ...req.body };
+    if (req.file && req.file.path) {
+      update.Add_Image = req.file.path;
+    }
+    // When setting fingerprintId, stop enrollment pending
+    if (typeof update.fingerprintId !== "undefined") {
+      update.enrollPending = false;
+    }
+    const employee = await Employee.findByIdAndUpdate(id, update, { new: true });
     if (!employee) return res.status(404).json({ message: "Unable To Update Employee By this ID" });
     return res.status(200).json({ employee });
   } catch (err) {
@@ -119,3 +128,33 @@ exports.addEmployee = addEmployee;
 exports.getById = getById;
 exports.updateEmployee = updateEmployee;
 exports.deleteEmployee = deleteEmployee;
+
+// IoT Enrollment helpers
+// List employees pending enrollment
+exports.listEnrollPending = async (req, res) => {
+  try {
+    const list = await Employee.find({ enrollPending: true }).select("firstName lastName email Employee_ID fingerprintId");
+    res.json(list);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Assign fingerprintId to employee by Employee_ID
+exports.assignFingerprint = async (req, res) => {
+  try {
+    const { employeeId, fingerprintId } = req.body; // employeeId is Employee_ID string
+    if (!employeeId || typeof fingerprintId !== "number") {
+      return res.status(400).json({ error: "employeeId and numeric fingerprintId required" });
+    }
+    const emp = await Employee.findOneAndUpdate(
+      { Employee_ID: employeeId },
+      { fingerprintId, enrollPending: false },
+      { new: true }
+    );
+    if (!emp) return res.status(404).json({ error: "Employee not found" });
+    res.json(emp);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
