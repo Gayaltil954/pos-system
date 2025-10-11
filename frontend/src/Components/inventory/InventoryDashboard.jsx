@@ -20,14 +20,11 @@ const InventoryDashboard = () => {
 
   // Cafe categories
   const cafeCategories = [
-    { id: 'coffee', name: 'Coffee', icon: '☕', color: '#8B4513' },
-    { id: 'tea', name: 'Tea', icon: '🍵', color: '#228B22' },
-    { id: 'pastries', name: 'Pastries', icon: '🥐', color: '#DAA520' },
-    { id: 'sandwiches', name: 'Sandwiches', icon: '🥪', color: '#CD853F' },
-    { id: 'desserts', name: 'Desserts', icon: '🍰', color: '#FF69B4' },
-    { id: 'beverages', name: 'Cold Beverages', icon: '🥤', color: '#4169E1' },
-    { id: 'snacks', name: 'Snacks', icon: '🍪', color: '#FF6347' },
-    { id: 'breakfast', name: 'Breakfast', icon: '🍳', color: '#FFA500' }
+    { id: 'chinese', name: 'Chinese', icon: '🥡', color: '#8B4513' },
+    { id: 'beverages', name: 'Beverages', icon: '🥤', color: '#4169E1' },
+    { id: 'bakery', name: 'Bakery', icon: '🥐', color: '#DAA520' },
+    { id: 'pizza', name: 'Pizza', icon: '🍕', color: '#FF6347' },
+    { id: 'burgers', name: 'Burgers', icon: '🍔', color: '#CD853F' },
   ];
 
   useEffect(() => {
@@ -40,6 +37,7 @@ const InventoryDashboard = () => {
     try {
       setLoading(true);
       const response = await axios.get('http://localhost:5000/inventory');
+      console.log('Fetched products:', response.data);
       setProducts(response.data);
       checkLowStock(response.data);
     } catch (error) {
@@ -63,12 +61,8 @@ const InventoryDashboard = () => {
   };
 
   const fetchCategories = async () => {
-    try {
-      const response = await axios.get('http://localhost:5000/categories');
-      setCategories(response.data);
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
+    // Use local categories instead of API (prevents 404)
+    setCategories(cafeCategories);
   };
 
   const checkLowStock = (productList = products) => {
@@ -85,6 +79,37 @@ const InventoryDashboard = () => {
         timestamp: new Date()
       }));
       setAlerts(prev => [...prev, ...alertMessages]);
+    }
+  };
+
+  const notifySupplier = async (product) => {
+    try {
+      const threshold = product.lowStockThreshold || 10;
+      const url = `http://localhost:5000/inventory/${product._id}/notify-low?threshold=${threshold}`;
+      const { data } = await axios.post(url);
+      toast.success('Supplier notified successfully');
+      const sent = (data?.notifications || []).filter(n => n.status === 'fulfilled').length;
+      const subject = `Low stock alert: ${product.name}`;
+      const text = `Hello,\n\nThis is an automated notification from the inventory system.\nProduct: ${product.name}\nCurrent stock: ${product.quantity}\nThreshold: ${threshold}\n\nPlease arrange a refill at your earliest convenience.\n\nThank you.`;
+      try {
+        const payload = {
+          productId: product._id,
+          productName: product.name,
+          subject,
+          text,
+          threshold,
+          sent,
+          suppliers: data?.suppliers || [],
+          notifications: data?.notifications || [],
+          timestamp: new Date().toISOString(),
+        };
+        localStorage.setItem('lastSupplierNotification', JSON.stringify(payload));
+      } catch {}
+      alert(`Notifications sent: ${sent}\n\nSubject: ${subject}\n\n${text}`);
+      console.log('Notify result:', data);
+    } catch (error) {
+      toast.error('Failed to notify supplier');
+      console.error('Notify supplier error:', error);
     }
   };
 
@@ -133,34 +158,125 @@ const InventoryDashboard = () => {
   };
 
   const generatePDFReport = () => {
-    const reportData = {
-      timestamp: new Date().toISOString(),
-      totalProducts: products.length,
-      lowStockItems: lowStockItems.length,
-      categories: cafeCategories.map(cat => ({
-        name: cat.name,
-        count: products.filter(p => p.category === cat.id).length,
-        value: products.filter(p => p.category === cat.id).reduce((sum, p) => sum + (p.price * p.quantity), 0)
-      })),
-      products: products.map(p => ({
-        name: p.name,
-        category: p.category,
-        quantity: p.quantity,
-        price: p.price,
-        status: p.quantity <= (p.lowStockThreshold || 10) ? 'Low Stock' : 'In Stock'
-      }))
-    };
-
-    // Create downloadable JSON report (PDF generation would require additional library)
-    const dataStr = JSON.stringify(reportData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `inventory-report-${new Date().toISOString().split('T')[0]}.json`;
-    link.click();
+    try {
+      const esc = (s = '') => String(s)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+      
+      const now = new Date();
+      const dateStr = `${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+      const totalValue = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+      
+      const categoryRows = cafeCategories.map(cat => {
+        const count = products.filter(p => p.category === cat.id).length;
+        const value = products
+          .filter(p => p.category === cat.id)
+          .reduce((sum, p) => sum + (p.price * p.quantity), 0);
+        return `
+          <tr>
+            <td>${esc(cat.name)}</td>
+            <td style="text-align:right">${count}</td>
+            <td style="text-align:right">$${value.toFixed(2)}</td>
+          </tr>`;
+      }).join('');
+      
+      const productRows = products.map(p => `
+        <tr>
+          <td>${esc(p.name)}</td>
+          <td>${esc(cafeCategories.find(c => c.id === p.category)?.name || p.category)}</td>
+          <td style="text-align:right">${Number(p.quantity) || 0}</td>
+          <td style="text-align:right">$${(Number(p.price) || 0).toFixed(2)}</td>
+          <td style="text-align:center">${(p.quantity <= (p.lowStockThreshold || 10)) ? 'Low' : 'OK'}</td>
+        </tr>`).join('');
+      
+      const html = `
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Inventory Report</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #222; }
+      h1 { margin: 0 0 4px; }
+      h2 { margin: 24px 0 8px; }
+      .meta { color: #666; margin-bottom: 16px; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+      .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+      .card h3 { margin: 0 0 6px; font-size: 14px; color: #555; }
+      .card p { margin: 0; font-size: 18px; font-weight: 700; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      th, td { border: 1px solid #e5e7eb; padding: 8px; font-size: 12px; }
+      th { background: #f9fafb; text-align: left; }
+      .footer { margin-top: 24px; font-size: 12px; color: #666; }
+      @media print {
+        body { margin: 0.5in; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Cafe Inventory Report</h1>
+    <div class="meta">Generated on ${esc(dateStr)}</div>
     
-    toast.success('Report downloaded successfully!');
+    <div class="grid">
+      <div class="card"><h3>Total Products</h3><p>${products.length}</p></div>
+      <div class="card"><h3>Low Stock Items</h3><p>${lowStockItems.length}</p></div>
+      <div class="card"><h3>Total Inventory Value</h3><p>$${totalValue.toFixed(2)}</p></div>
+    </div>
+    
+    <h2>By Category</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th style="text-align:right">Items</th>
+          <th style="text-align:right">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${categoryRows}
+      </tbody>
+    </table>
+    
+    <h2>Products</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th style="text-align:right">Qty</th>
+          <th style="text-align:right">Price</th>
+          <th style="text-align:center">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${productRows}
+      </tbody>
+    </table>
+    
+    <div class="footer">Prepared by Cafe Inventory Management • ${esc(now.toISOString())}</div>
+  </body>
+</html>`;
+      
+      const win = window.open('', '_blank');
+      if (!win) {
+        toast.error('Popup blocked. Please allow popups to export PDF.');
+        return;
+      }
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      win.onload = () => {
+        win.print();
+        win.close();
+      };
+      toast.success('Preparing PDF…');
+    } catch (err) {
+      console.error('Error generating PDF report', err);
+      toast.error('Failed to generate PDF report');
+    }
   };
 
   const dismissAlert = (alertId) => {
@@ -307,7 +423,14 @@ const InventoryDashboard = () => {
               <div key={product._id} className="product-card">
                 <div className="product-image">
                   {product.image ? (
-                    <img src={product.image} alt={product.name} />
+                    <img 
+                      src={product.image.startsWith('http') ? product.image : `http://localhost:5000/${product.image}`} 
+                      alt={product.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23ddd" width="200" height="200"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" text-anchor="middle" dy=".3em" font-size="48"%3E📷%3C/text%3E%3C/svg%3E';
+                      }}
+                    />
                   ) : (
                     <div className="placeholder-image">
                       <span>📷</span>
@@ -333,6 +456,13 @@ const InventoryDashboard = () => {
                   <div className="product-actions">
                     <button className="btn-edit" onClick={() => navigate(`/inventory/update/${product._id}`)}>Edit</button>
                     <button className="btn-restock" onClick={() => deleteItem(product._id)}>Delete</button>
+                    <button
+                      className="btn-notify"
+                      disabled={product.quantity > (product.lowStockThreshold || 10)}
+                      onClick={() => notifySupplier(product)}
+                    >
+                      Notify Supplier
+                    </button>
                   </div>
                 </div>
               </div>
@@ -363,7 +493,7 @@ const InventoryDashboard = () => {
               <input
                 type="text"
                 value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
+                onChange={(e) => setChatInput(e.target.value)} 
                 placeholder="Ask about inventory, stock levels, reports..."
               />
               <button type="submit">Send</button>

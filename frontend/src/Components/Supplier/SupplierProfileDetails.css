@@ -1,0 +1,74 @@
+.light-supplier-details-page {
+  padding: 2rem;
+  background: #f4f6f8;
+  min-height: 100vh;
+  font-family: "Poppins", sans-serif;
+  color: #333;
+}
+
+.back-btn {
+  padding: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, #3498db, #ff6b6b);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.back-btn:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.light-supplier-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.light-supplier-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+.status-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-green { background-color: #2ecc71; color: #fff; }
+.status-red { background-color: #e74c3c; color: #fff; }
+.status-yellow { background-color: #f1c40f; color: #333; }
+.status-gray { background-color: #bdc3c7; color: #fff; }
+
+.supplier-name {
+  font-size: 1.8rem;
+  color: #3498db;
+  margin-bottom: 1rem;
+}
+
+.supplier-info p {
+  margin: 0.4rem 0;
+  font-size: 0.95rem;
+}
+
+.supplier-performance {
+  margin-top: 2rem;
+}
+
+.supplier-performance h2,
+.supplier-performance h3 {
+  color: #3498db;
+}

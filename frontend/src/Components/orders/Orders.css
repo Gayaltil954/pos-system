@@ -1,100 +1,312 @@
-/* Orders.css */
+/* Modern Orders Page - Cafe Theme */
 .orders-container {
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #f5f5f5;
+  padding: 30px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #FFF8E7 0%, #F5E6D3 100%);
   min-height: 100vh;
 }
 
 .orders-container h2 {
-  margin-bottom: 20px;
-  color: #333;
+  font-size: 32px;
+  font-weight: 700;
+  color: #5D4037;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.orders-container h2::before {
+  content: '☕';
+  font-size: 36px;
+}
+
+/* Table Wrapper */
+.table-wrapper {
+  background: #FFFBF0;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(93, 64, 55, 0.15);
+  overflow: hidden;
 }
 
 .orders-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  background: #FFFBF0;
 }
 
 .orders-table th,
 .orders-table td {
-  padding: 10px 12px;
+  padding: 16px 18px;
   text-align: left;
-  border-bottom: 1px solid #ddd;
-  font-size: 14px;
+  border-bottom: 1px solid #E8DACC;
+  font-size: 15px;
 }
 
 .orders-table th {
-  background-color: #007bff;
-  color: #fff;
-  font-weight: bold;
+  background: linear-gradient(135deg, #000000 0%, #000000 100%);
+  color: #ffffff;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 13px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.orders-table tbody tr {
+  transition: all 0.3s ease;
+}
+
+.orders-table tbody tr:hover {
+  background: linear-gradient(90deg, rgba(139, 111, 71, 0.08) 0%, rgba(111, 78, 55, 0.08) 100%);
+  transform: scale(1.01);
+  box-shadow: 0 2px 8px rgba(139, 111, 71, 0.15);
 }
 
 .orders-table tr:nth-child(even) {
-  background-color: #f9f9f9;
+  background-color: #FFF4E0;
 }
 
+.orders-table tbody tr:nth-child(even):hover {
+  background: linear-gradient(90deg, rgba(139, 111, 71, 0.08) 0%, rgba(111, 78, 55, 0.08) 100%);
+}
+
+/* Input Fields */
 .orders-table select,
 .orders-table input[type="text"] {
-  padding: 4px 6px;
+  padding: 8px 12px;
   font-size: 14px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 2px solid #D4C4B0;
+  border-radius: 8px;
   width: 100%;
   box-sizing: border-box;
+  background: #FFF8E7;
+  color: #5D4037;
+  transition: all 0.3s ease;
 }
 
 .orders-table select:focus,
 .orders-table input[type="text"]:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+  border-color: #8B6F47;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(139, 111, 71, 0.15);
 }
 
-.update-btn,
-.delete-btn {
-  padding: 6px 10px;
-  font-size: 13px;
-  margin-right: 5px;
-  border: none;
-  border-radius: 4px;
+/* Status Select Styling */
+.orders-table select {
+  font-weight: 600;
   cursor: pointer;
 }
 
+.orders-table select option {
+  padding: 10px;
+}
+
+/* Action Buttons */
+.update-btn,
+.delete-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+  margin-right: 8px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .update-btn {
-  background-color: #28a745;
-  color: #fff;
+  background: linear-gradient(135deg, #8B6F47 0%, #6F4E37 100%);
+  color: #FFF8E7;
+  box-shadow: 0 2px 8px rgba(111, 78, 55, 0.3);
 }
 
 .update-btn:hover {
-  background-color: #218838;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(111, 78, 55, 0.4);
+}
+
+.update-btn:active {
+  transform: scale(0.98);
+}
+
+.update-btn::before {
+  content: '✓';
+  font-size: 16px;
 }
 
 .delete-btn {
-  background-color: #dc3545;
-  color: #fff;
+  background: linear-gradient(135deg, #D84315 0%, #BF360C 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(216, 67, 21, 0.3);
 }
 
 .delete-btn:hover {
-  background-color: #c82333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(216, 67, 21, 0.4);
+}
+
+.delete-btn:active {
+  transform: scale(0.98);
+}
+
+.delete-btn::before {
+  content: '🗑️';
+  font-size: 14px;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-pending {
+  background: linear-gradient(135deg, #FFB74D 0%, #FF9800 100%);
+  color: white;
+}
+
+.status-completed {
+  background: linear-gradient(135deg, #8B6F47 0%, #6F4E37 100%);
+  color: #FFF8E7;
+}
+
+.status-cancelled {
+  background: linear-gradient(135deg, #D84315 0%, #BF360C 100%);
+  color: white;
+}
+
+/* Order ID Styling */
+.order-id {
+  font-weight: 600;
+  color: #6F4E37;
+  font-family: 'Courier New', monospace;
+}
+
+/* Date Styling */
+.order-date {
+  color: #8B6F47;
+  font-size: 13px;
+}
+
+/* Amount Styling */
+.order-amount {
+  font-weight: 700;
+  color: #6F4E37;
+  font-size: 16px;
+}
+
+/* Loading State */
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #8B6F47;
+  font-size: 18px;
+}
+
+.loading::before {
+  content: '☕';
+  font-size: 32px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8B6F47;
+}
+
+.empty-state::before {
+  content: '☕';
+  font-size: 64px;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.empty-state p {
+  font-size: 18px;
+  font-weight: 500;
 }
 
 /* Responsive */
 @media (max-width: 1200px) {
   .orders-table th,
   .orders-table td {
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+
+  .update-btn,
+  .delete-btn {
+    padding: 6px 12px;
     font-size: 12px;
-    padding: 8px 10px;
   }
 }
 
 @media (max-width: 768px) {
   .orders-container {
-    padding: 10px;
+    padding: 20px 15px;
   }
+
+  .orders-container h2 {
+    font-size: 24px;
+  }
+
   .orders-table {
     font-size: 12px;
   }
+
+  .orders-table th,
+  .orders-table td {
+    padding: 10px 8px;
+  }
+
+  .update-btn,
+  .delete-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  .update-btn::before,
+  .delete-btn::before {
+    display: none;
+  }
+
+  .order-amount {
+    font-size: 14px;
+  }
+}
+
+/* Custom Scrollbar */
+.orders-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.orders-container::-webkit-scrollbar-track {
+  background: #F5E6D3;
+  border-radius: 10px;
+}
+
+.orders-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #8B6F47 0%, #6F4E37 100%);
+  border-radius: 10px;
+}
+
+.orders-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #6F4E37 0%, #5D4037 100%);
 }

@@ -5,236 +5,82 @@ import "./cusPopUp.css";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useNavigate } from "react-router-dom";
+import { FaEdit, FaTrash } from "react-icons/fa";
+import { Line } from "react-chartjs-2";
+
+import CusNavi from "../Navigation/CusNavi";
+import CusPopUp from "./cusPopUp"; // Popup component
+
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
 const API_URL = "http://localhost:5000/customers";
-const API_URL_ADD = "http://localhost:5000/customers/addCustomer";
-
-const CusPopUp = ({ customer, customers, onAddCustomer, onUpdateCustomer, onClose }) => {
-  const [phone, setPhone] = useState(customer ? customer.Cphone : "");
-  const [formData, setFormData] = useState({
-    Cname: "",
-    Cemail: "",
-    confirmEmail: "",
-    Cphone: "",
-    loyaltyPoints: 0,
-  });
-  const [existingCustomer, setExistingCustomer] = useState(null);
-  const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    if (customer) {
-      setExistingCustomer(customer);
-      setFormData({ ...customer, confirmEmail: customer.Cemail });
-      setPhone(customer.Cphone);
-      setErrors({});
-    }
-  }, [customer]);
-
-  const handleSearch = () => {
-    const found = customers.find((c) => c.Cphone === phone);
-    if (found) {
-      setExistingCustomer(found);
-      setFormData({ ...found, confirmEmail: found.Cemail });
-      setErrors({});
-    } else {
-      setExistingCustomer(null);
-      setFormData({
-        Cname: "",
-        Cemail: "",
-        confirmEmail: "",
-        Cphone: phone,
-        loyaltyPoints: 0,
-      });
-      setErrors({ general: "No customer found. You can add a new one." });
-    }
-  };
-
-  const validateForm = () => {
-    let newErrors = {};
-    const phoneRegex = /^0\d{9}$/;
-    const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
-    const nameRegex = /^[A-Za-z\s]{3,}$/;
-
-    if (!nameRegex.test(formData.Cname)) {
-      newErrors.Cname = "Name must be at least 3 letters and contain only letters/spaces.";
-    }
-
-    if (!emailRegex.test(formData.Cemail)) {
-      newErrors.Cemail = "Please enter a valid email address.";
-    } else {
-      const duplicateEmail = customers.find(
-        (c) =>
-          c.Cemail.toLowerCase() === formData.Cemail.toLowerCase() &&
-          c._id !== formData._id
-      );
-      if (duplicateEmail) {
-        newErrors.Cemail = "This email is already registered with another customer.";
-      }
-    }
-
-    if (formData.Cemail !== formData.confirmEmail) {
-      newErrors.confirmEmail = "Emails do not match.";
-    }
-
-    if (!phoneRegex.test(formData.Cphone)) {
-      newErrors.Cphone = "Phone must be 10 digits and start with 0.";
-    } else {
-      const duplicatePhone = customers.find(
-        (c) => c.Cphone === formData.Cphone && c._id !== formData._id
-      );
-      if (duplicatePhone) {
-        newErrors.Cphone = "This phone number is already registered with another customer.";
-      }
-    }
-
-    if (isNaN(formData.loyaltyPoints) || formData.loyaltyPoints < 0) {
-      newErrors.loyaltyPoints = "Loyalty points must be a positive number.";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    if (name === "Cphone") {
-      const onlyNums = value.replace(/\D/g, "");
-      if (onlyNums.length <= 10) {
-        setFormData((prev) => ({ ...prev, [name]: onlyNums }));
-      }
-    } else if (name === "loyaltyPoints") {
-      if (value === "" || /^[0-9\b]+$/.test(value)) {
-        setFormData((prev) => ({ ...prev, [name]: value }));
-      }
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
-  };
-
-  const handleSave = async () => {
-    if (!validateForm()) return;
-
-    try {
-      if (existingCustomer) {
-        await axios.put(`${API_URL}/${formData._id}`, formData);
-        onUpdateCustomer(formData);
-      } else {
-        const res = await axios.post(API_URL_ADD, formData);
-        onAddCustomer(res.data);
-      }
-      onClose();
-    } catch (err) {
-      console.error(err);
-      setErrors({ general: "Failed to save customer to server." });
-    }
-  };
-
-  return (
-    <div className="popup-overlay">
-      <div className="popup-content">
-        <h2>Customer Search</h2>
-        {errors.general && <p className="error">{errors.general}</p>}
-
-        <div className="search-row">
-          <input
-            type="text"
-            placeholder="Enter phone number..."
-            value={phone}
-            onChange={(e) => {
-              const onlyNums = e.target.value.replace(/\D/g, "");
-              setPhone(onlyNums);
-            }}
-            maxLength={10}
-            inputMode="numeric"
-          />
-          <button onClick={handleSearch}>Search</button>
-        </div>
-
-        {(existingCustomer || phone) && (
-          <div className="form-section">
-            <input
-              type="text"
-              name="Cname"
-              placeholder="Name"
-              value={formData.Cname}
-              onChange={handleChange}
-              required
-            />
-            {errors.Cname && <span className="error">{errors.Cname}</span>}
-
-            <input
-              type="email"
-              name="Cemail"
-              placeholder="Email"
-              value={formData.Cemail}
-              onChange={handleChange}
-              required
-            />
-            {errors.Cemail && <span className="error">{errors.Cemail}</span>}
-
-            <input
-              type="email"
-              name="confirmEmail"
-              placeholder="Confirm Email"
-              value={formData.confirmEmail}
-              onChange={handleChange}
-              required
-            />
-            {errors.confirmEmail && <span className="error">{errors.confirmEmail}</span>}
-
-            <input
-              type="text"
-              name="Cphone"
-              placeholder="Phone (10 digits, starts with 0)"
-              value={formData.Cphone}
-              onChange={handleChange}
-              required
-              maxLength={10}
-              inputMode="numeric"
-            />
-            {errors.Cphone && <span className="error">{errors.Cphone}</span>}
-
-            <input
-              type="number"
-              name="loyaltyPoints"
-              placeholder="Loyalty Points"
-              value={formData.loyaltyPoints}
-              onChange={handleChange}
-              min={0}
-              step={1}
-              required
-            />
-            {errors.loyaltyPoints && <span className="error">{errors.loyaltyPoints}</span>}
-
-            <div className="popup-buttons">
-              <button onClick={handleSave}>
-                {existingCustomer ? "Update" : "Add"}
-              </button>
-              <button onClick={onClose} className="cancel-btn">
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
 
 const CusPage = () => {
   const [customers, setCustomers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [error, setError] = useState("");
-  const [showPopup, setShowPopup] = useState(true);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [showRedeem, setShowRedeem] = useState(false);
+  const [redeemAmount, setRedeemAmount] = useState("");
+  const [popupCustomer, setPopupCustomer] = useState(null);
+  const [showPopup, setShowPopup] = useState(false);
+  const [botOpen, setBotOpen] = useState(false); // ✅ For Bot toggle
   const navigate = useNavigate();
 
+  // Demo fallback customers
   const demoCustomers = [
     { _id: "1", Cname: "John Doe", Cemail: "john@example.com", Cphone: "0771234567", loyaltyPoints: 150 },
     { _id: "2", Cname: "Jane Smith", Cemail: "jane@example.com", Cphone: "0779876543", loyaltyPoints: 200 },
     { _id: "3", Cname: "Bob Johnson", Cemail: "bob@example.com", Cphone: "0771122334", loyaltyPoints: 50 },
   ];
+
+  const [purchaseHistory, setPurchaseHistory] = useState([]);
+
+  const fetchPurchaseHistory = async (customerId) => {
+    try {
+      const res = await axios.post("http://localhost:5000/customers/billsByCustomer", {
+        customerId,
+      });
+      setPurchaseHistory(res.data);
+    } catch (err) {
+      console.error("Failed to fetch purchase history:", err);
+      setPurchaseHistory([]);
+    }
+  };
+
+  const purchaseData = {
+    labels: purchaseHistory.map((b) =>
+      new Date(b.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    ),
+    datasets: [
+      {
+        label: "Total Amount",
+        data: purchaseHistory.map((b) => b.totalAmount),
+        borderColor: "#007bff",
+        backgroundColor: "rgba(0,123,255,0.2)",
+        tension: 0.4,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    plugins: {
+      legend: { display: true, position: "top" },
+      title: { display: true, text: "Purchase History" },
+    },
+  };
 
   useEffect(() => {
     fetchCustomers();
@@ -243,10 +89,10 @@ const CusPage = () => {
   const fetchCustomers = async () => {
     try {
       const res = await axios.get(`${API_URL}?limit=10`);
-      setCustomers(res.data.length ? res.data : demoCustomers.slice(0, 10));
+      setCustomers(res.data.length ? res.data : demoCustomers);
     } catch (err) {
       console.error(err);
-      setCustomers(demoCustomers.slice(0, 10));
+      setCustomers(demoCustomers);
       setError("Failed to fetch customers. Showing demo data.");
     }
   };
@@ -258,20 +104,59 @@ const CusPage = () => {
       c.Cphone.includes(searchTerm)
   );
 
-  const handleEdit = (customer) => {
-    setSelectedCustomer(customer);
+  // ===== Redeem Points =====
+  const handleRedeem = async () => {
+    const amount = parseInt(redeemAmount, 10);
+    if (!amount || amount <= 0) return;
+    if (amount > selectedCustomer.loyaltyPoints) {
+      alert("Cannot redeem more than available points");
+      return;
+    }
+
+    try {
+      await axios.put(`${API_URL}/${selectedCustomer._id}`, {
+        loyaltyPoints: selectedCustomer.loyaltyPoints - amount,
+      });
+
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c._id === selectedCustomer._id
+            ? { ...c, loyaltyPoints: c.loyaltyPoints - amount }
+            : c
+        )
+      );
+
+      setSelectedCustomer((prev) => ({
+        ...prev,
+        loyaltyPoints: prev.loyaltyPoints - amount,
+      }));
+
+      setRedeemAmount("");
+      setShowRedeem(false);
+    } catch (err) {
+      console.error("Redeem failed:", err);
+      alert("Redeem failed, please try again.");
+    }
+  };
+
+  // ===== Add / Edit Customer =====
+  const handleAddCustomerClick = () => {
+    setPopupCustomer(null); // Add new customer
+    setShowPopup(true);
+  };
+
+  const handleEditCustomer = (customer) => {
+    setPopupCustomer(customer); // Edit existing customer
     setShowPopup(true);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this customer?")) return;
-
     try {
       await axios.delete(`${API_URL}/${id}`);
-      setCustomers(customers.filter((c) => c._id !== id));
+      setCustomers((prev) => prev.filter((c) => c._id !== id));
     } catch (err) {
-      console.error(err);
-      setError("Failed to delete customer.");
+      console.error("Delete failed:", err);
     }
   };
 
@@ -279,104 +164,283 @@ const CusPage = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Customer List", 14, 20);
-
     const tableColumn = ["Name", "Email", "Phone", "Loyalty Points"];
-    const tableRows = [];
-
-    filteredCustomers.forEach((c) => {
-      const customerData = [c.Cname, c.Cemail, c.Cphone, c.loyaltyPoints];
-      tableRows.push(customerData);
-    });
-
-    autoTable(doc, {
-      head: [tableColumn],
-      body: tableRows,
-      startY: 30,
-    });
-
+    const tableRows = filteredCustomers.map((c) => [
+      c.Cname,
+      c.Cemail,
+      c.Cphone,
+      c.loyaltyPoints,
+    ]);
+    autoTable(doc, { head: [tableColumn], body: tableRows, startY: 30 });
     doc.save("customers.pdf");
   };
 
   return (
-    <div className="cus-container">
-      <h1>Customer Management</h1>
-      {error && <p className="error">{error}</p>}
+    <div className="CustomerDashboard-container">
+      {/* Pass Add Customer click to CusNavi */}
+      <CusNavi onAddCustomerClick={handleAddCustomerClick} />
+    
+      {/* Main content */}
+      <div className="CustomerDashboard-main">
+        {/* Sidebar links */}
+        <div className="CustomerDashboard-sidebarLinks">
+          <a href="/dashboard" className="CustomerDashboard-sidebarLink">
+            Admin Dashboard
+          </a>
 
-      <button
-        onClick={() => {
-          setSelectedCustomer(null);
-          setShowPopup(true);
-        }}
-        className="search-row button"
-      >
-        Search/Add Customer
-      </button>
+          <button
+            onClick={handleAddCustomerClick}
+            className="CustomerDashboard-addBtn"
+          >
+            Add Customer
+          </button>
+        </div>
+      </div>
 
+      <div className="CustomerDashboard-dashboard">
+        <div className="CustomerDashboard-headerContainer">
+          <header className="CustomerDashboard-header">
+            <h1 className="-titleCustomerDashboard">Customer Management</h1>
+          </header>
+
+          <div className="CustomerDashboard-searchContainer">
+            <input
+              type="text"
+              placeholder="Search by name, email or phone..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {error && <p className="CustomerDashboard-error">{error}</p>}
+
+        <div className="CustomerDashboard-mainCard">
+          {/* ==== Customer List ==== */}
+          <div className="CustomerDashboard-card-list">
+            <h3 className="CustomerDashboard-cardTitle">Customer List</h3>
+            <table className="CustomerDashboard-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredCustomers.map((c) => (
+                  <tr key={c._id}>
+                    <td>
+                      <button
+                        className="CustomerDashboard-linkBtn"
+                        onClick={() => {
+                          setSelectedCustomer(c);
+                          fetchPurchaseHistory(c._id);
+                        }}
+                      >
+                        {c.Cname}
+                      </button>
+                    </td>
+                    <td>{c.Cemail}</td>
+                    <td>{c.Cphone}</td>
+                    <td className="CustomerDashboard-actions">
+                      <button
+                        className="CustomerDashboard-iconBtn"
+                        onClick={() => handleEditCustomer(c)}
+                        title="Edit"
+                      >
+                        <FaEdit />
+                      </button>
+                      <button
+                        className="CustomerDashboard-iconBtn delete"
+                        onClick={() => handleDelete(c._id)}
+                        title="Delete"
+                      >
+                        <FaTrash />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button onClick={downloadPDF} className="CustomerDashboard-downloadBtn">
+              Download PDF
+            </button>
+          </div>
+
+          {/* ==== Customer Details ==== */}
+          <div className="CustomerDashboard-card-details">
+            <h3 className="CustomerDashboard-cardTitle">Customer Details</h3>
+
+            {selectedCustomer ? (
+              <div className="CustomerDashboard-detailsLayout">
+                <div className="CustomerDashboard-info">
+                  <p><strong>Name:</strong> {selectedCustomer.Cname}</p>
+                  <p><strong>Email:</strong> {selectedCustomer.Cemail}</p>
+                  <p><strong>Phone:</strong> {selectedCustomer.Cphone}</p>
+                </div>
+
+                <div className="CustomerDashboard-loyalty">
+                  <div className="CustomerDashboard-points">
+                    {selectedCustomer.loyaltyPoints}
+                  </div>
+                  <span className="CustomerDashboard-loyalty-badge">
+                    {selectedCustomer.loyaltyPoints >= 100 ? "Gold Member" : "Standard Member"}
+                  </span>
+
+                  <button
+                    className="CustomerDashboard-redeemBtn"
+                    onClick={() => setShowRedeem(true)}
+                  >
+                    Redeem
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p>Select a customer to view details.</p>
+            )}
+
+            {selectedCustomer && (
+              <div className="CustomerDashboard-actionsNav">
+                <button onClick={() => navigate(`/CusPurchaseHistory/${selectedCustomer._id}`)}>Purchase History</button>
+              </div>
+            )}
+
+            <div className="CustomerDashboard-card-graph">
+              {purchaseHistory.length > 0 ? (
+                <>
+                  <Line data={purchaseData} options={chartOptions} />
+
+                  <h4>Purchase History Table</h4>
+                  <table className="CustomerDashboard-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Bill No</th>
+                        <th>Order Type</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {purchaseHistory.map((b) => (
+                        <tr key={b._id}>
+                          <td>{new Date(b.date).toLocaleDateString()}</td>
+                          <td>{b.billNumber}</td>
+                          <td>{b.orderType}</td>
+                          <td>{b.totalAmount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              ) : (
+                <p>No purchase history available.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Redeem Modal */}
+      {showRedeem && (
+        <div className="CustomerDashboard-modalOverlay">
+          <div className="CustomerDashboard-modal">
+            <h4>Redeem Points</h4>
+            <p>Available: {selectedCustomer?.loyaltyPoints}</p>
+            <input
+              type="number"
+              min="1"
+              max={selectedCustomer?.loyaltyPoints}
+              value={redeemAmount}
+              onChange={(e) => setRedeemAmount(e.target.value)}
+              placeholder="Enter points to redeem"
+            />
+            <div className="CustomerDashboard-modalActions">
+              <button onClick={handleRedeem}>Redeem</button>
+              <button onClick={() => setShowRedeem(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add / Edit Customer Popup */}
       {showPopup && (
         <CusPopUp
-          customer={selectedCustomer}
-          customers={customers}
-          onAddCustomer={(data) => {
-            setCustomers([...customers, { ...data, _id: Date.now().toString() }]);
-          }}
-          onUpdateCustomer={(data) => {
-            setCustomers(customers.map((c) => (c._id === data._id ? data : c)));
-          }}
-          onClose={() => {
+          customerToEdit={popupCustomer}
+          onSave={(data) => {
+            if (popupCustomer) {
+              setCustomers(customers.map((c) => (c._id === data._id ? data : c)));
+            } else {
+              setCustomers([...customers, data]);
+            }
             setShowPopup(false);
-            setSelectedCustomer(null);
           }}
+          onClose={() => setShowPopup(false)}
         />
       )}
 
-      <div className="cus-search">
-        <input
-          type="text"
-          placeholder="Search by name, email or phone..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-      </div>
+      {/* ✅ Floating Botpress AI Chatbot */}
+      <div style={{ position: "fixed", bottom: "20px", right: "20px", zIndex: 9999 }}>
+        {botOpen ? (
+          <div
+            style={{
+              width: "350px",
+              height: "500px",
+              border: "1px solid #ddd",
+              borderRadius: "8px",
+              overflow: "hidden",
+              background: "#fff",
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.15)",
+              position: "relative",
+            }}
+          >
+            {/* Close button */}
+            <button
+              onClick={() => setBotOpen(false)}
+              style={{
+                position: "absolute",
+                top: "5px",
+                right: "5px",
+                background: "#f44336",
+                color: "#fff",
+                border: "none",
+                borderRadius: "50%",
+                width: "30px",
+                height: "30px",
+                cursor: "pointer",
+                fontSize: "16px",
+              }}
+            >
+              ✖
+            </button>
 
-      <div className="cus-list-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Loyalty Points</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredCustomers.map((c) => (
-              <tr key={c._id}>
-                <td>{c.Cname}</td>
-                <td>{c.Cemail}</td>
-                <td>{c.Cphone}</td>
-                <td>{c.loyaltyPoints}</td>
-                <td>
-                  <button className="edit-btn" onClick={() => handleEdit(c)}>Edit</button>
-                  <button className="delete-btn" onClick={() => handleDelete(c._id)}>Delete</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <button onClick={downloadPDF} className="download-btn">
-          Download PDF
-        </button>
-      </div>
-
-      {/* ✅ Fixed bottom buttons */}
-      <div className="cus-bottom-buttons">
-        <button onClick={() => navigate(-1)} className="cus-back-btn">
-          ⬅ Back
-        </button>
-        <button onClick={() => navigate("/dashboard")} className="cus-dashboard-btn">
-          📊 Dashboard
-        </button>
+            {/* Bot Iframe */}
+            <iframe
+              title="AI Bot"
+              src="https://cdn.botpress.cloud/webchat/v3.3/shareable.html?configUrl=https://files.bpcontent.cloud/2025/09/03/17/20250903173106-CHNN9CND.json"
+              style={{ width: "100%", height: "100%", border: "none" }}
+            />
+          </div>
+        ) : (
+          // Floating toggle button
+          <button
+            onClick={() => setBotOpen(true)}
+            style={{
+              width: "60px",
+              height: "60px",
+              borderRadius: "50%",
+              background: "#007bff",
+              color: "#fff",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "24px",
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.2)",
+            }}
+          >
+            🤖
+          </button>
+        )}
       </div>
     </div>
   );

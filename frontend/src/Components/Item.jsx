@@ -68,6 +68,17 @@ const Item = ({ onAddToCart }) => {
         {/* Display searched item */}
         {searchedItem && (
           <div className="searched-item">
+            {searchedItem.image && (
+              <img
+                src={searchedItem.image.startsWith('http') ? searchedItem.image : `http://localhost:5000/${searchedItem.image}`}
+                alt={searchedItem.name}
+                className="searched-item-image"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.style.display = 'none';
+                }}
+              />
+            )}
             <h4>{searchedItem.name}</h4>
             <p>Category: {searchedItem.category}</p>
             <p>Price: ${searchedItem.price}</p>
@@ -84,11 +95,21 @@ const Item = ({ onAddToCart }) => {
             className="product-card"
             onClick={() => onAddToCart(product)}
           >
-            {/* No image in DB, fallback to default */}
-            <img
-              src={`/images/default.jpg`}
-              alt={product.name}
-            />
+            {/* Display uploaded image from inventory or fallback to placeholder */}
+            {product.image ? (
+              <img
+                src={product.image.startsWith('http') ? product.image : `http://localhost:5000/${product.image}`}
+                alt={product.name}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23f3f4f6" width="200" height="200"/%3E%3Ctext fill="%23667eea" x="50%25" y="50%25" text-anchor="middle" dy=".3em" font-size="48"%3E🍽️%3C/text%3E%3C/svg%3E';
+                }}
+              />
+            ) : (
+              <div className="placeholder-image">
+                <span>🍽️</span>
+              </div>
+            )}
             <h3>{product.name}</h3>
             <p className="price">${product.price.toFixed(2)}</p>
             <p className="stock">In Stock ({product.quantity})</p>

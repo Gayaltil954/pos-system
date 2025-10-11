@@ -6,9 +6,10 @@ const inventorySchema = new Schema({
   category: { type: String, required: true },
   quantity: { type: Number, required: true },
   price: { type: Number, required: true },
+  description: { type: String },
+  lowStockThreshold: { type: Number, default: 10 },
+  image: { type: String },
   createdAt: { type: Date, default: Date.now }
 });
 
 module.exports = mongoose.model('Inventory', inventorySchema);
-
-

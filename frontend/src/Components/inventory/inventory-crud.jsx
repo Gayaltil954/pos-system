@@ -18,7 +18,7 @@ const InventoryCRUD = () => {
   const [form, setForm] = useState({
     name: '',
     description: '',
-    category: 'coffee',
+    category: 'chinese',
     price: '',
     quantity: '',
     lowStockThreshold: '10',
@@ -27,14 +27,11 @@ const InventoryCRUD = () => {
   });
 
   const cafeCategories = [
-    { id: 'coffee', name: 'Coffee', icon: '☕' },
-    { id: 'tea', name: 'Tea', icon: '🍵' },
-    { id: 'pastries', name: 'Pastries', icon: '🥐' },
-    { id: 'sandwiches', name: 'Sandwiches', icon: '🥪' },
-    { id: 'desserts', name: 'Desserts', icon: '🍰' },
-    { id: 'beverages', name: 'Cold Beverages', icon: '🥤' },
-    { id: 'snacks', name: 'Snacks', icon: '🍪' },
-    { id: 'breakfast', name: 'Breakfast', icon: '🍳' }
+    { id: 'chinese', name: 'Chinese', icon: '🥡' },
+    { id: 'beverages', name: 'Beverages', icon: '🥤' },
+    { id: 'bakery', name: 'Bakery', icon: '🥐' },
+    { id: 'pizza', name: 'Pizza', icon: '🍕' },
+    { id: 'burgers', name: 'Burgers', icon: '🍔' },
   ];
 
   useEffect(() => {
@@ -78,6 +75,26 @@ const InventoryCRUD = () => {
     setForm((f) => ({ ...f, [name]: value }));
   };
 
+  const onImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const resp = await axios.post('http://localhost:5000/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const url = resp?.data?.file?.url || resp?.data?.url;
+      if (url) {
+        setForm((f) => ({ ...f, image: url }));
+        toast.success('Image uploaded');
+      } else {
+        toast.error('Upload succeeded but URL missing');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Image upload failed');
+    }
+  };
+
   const createProduct = async (e) => {
     e.preventDefault();
     try {
@@ -89,7 +106,7 @@ const InventoryCRUD = () => {
       };
       const res = await axios.post('http://localhost:5000/inventory', payload);
       setProducts((prev) => [...prev, res.data]);
-      setForm({ name: '', description: '', category: 'coffee', price: '', quantity: '', lowStockThreshold: '10', image: '', categoryImage: '' });
+      setForm({ name: '', description: '', category: 'chinese', price: '', quantity: '', lowStockThreshold: '10', image: '', categoryImage: '' });
       toast.success('Item added successfully!');
     } catch (e) {
       toast.error('Failed to add item');
@@ -157,6 +174,29 @@ const InventoryCRUD = () => {
     }
   };
 
+  // Notify suppliers for a specific item via backend endpoint
+  const notifySupplier = async (item) => {
+    try {
+      const threshold = Number(item.lowStockThreshold ?? 5) || 5;
+      const url = `http://localhost:5000/inventory/${item._id}/notify-low?threshold=${threshold}&force=true`;
+      const res = await axios.post(url);
+      const suppliers = Array.isArray(res.data?.suppliers) ? res.data.suppliers : [];
+      const sent = Array.isArray(res.data?.notifications)
+        ? res.data.notifications.filter(n => n.status === 'fulfilled').length
+        : undefined;
+      if (suppliers.length === 0) {
+        toast.error('No active suppliers matched for this product');
+      } else if (sent !== undefined) {
+        toast.success(`Supplier notified for ${item.name} (${sent}/${suppliers.length} sent)`);
+      } else {
+        toast.success(res.data?.message || `Notification triggered for ${item.name}`);
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error('Failed to notify supplier');
+    }
+  };
+
   return (
     <div className="inventory-crud">
       <header className="crud-header">
@@ -202,8 +242,13 @@ const InventoryCRUD = () => {
                 <input className="input" type="number" name="lowStockThreshold" value={form.lowStockThreshold} onChange={onChange} min="0" />
               </div>
               <div className="form-group">
-                <label>Image URL</label>
-                <input className="input" name="image" value={form.image} onChange={onChange} />
+                <label>Product Image</label>
+                <input className="input" type="file" accept="image/*" onChange={onImageUpload} />
+                {form.image && (
+                  <div style={{marginTop:8}}>
+                    <img src={form.image} alt="preview" style={{height:48,borderRadius:6}} />
+                  </div>
+                )}
               </div>
             </div>
             <div className="form-row">
@@ -246,6 +291,7 @@ const InventoryCRUD = () => {
               <table className="table">
                 <thead>
                   <tr>
+                    <th>Image</th>
                     <th>Name</th>
                     <th>Category</th>
                     <th>Description</th>
@@ -258,6 +304,7 @@ const InventoryCRUD = () => {
                 <tbody>
                   {filtered.map(p => (
                     <tr key={p._id} className={p.quantity <= (p.lowStockThreshold || 10) ? 'row-low' : ''}>
+                      <td>{p.image ? <img src={encodeURI(p.image)} alt={p.name} style={{height:40,width:40,objectFit:'cover',borderRadius:6}} /> : <span role="img" aria-label="no-image">📷</span>}</td>
                       <td>{p.name}</td>
                       <td>{cafeCategories.find(c=>c.id===p.category)?.name || p.category}</td>
                       <td className="desc-cell">{p.description}</td>
@@ -266,6 +313,7 @@ const InventoryCRUD = () => {
                       <td>{p.quantity <= (p.lowStockThreshold || 10) ? 'Low' : 'OK'}</td>
                       <td>
                         <button className="btn-small" onClick={()=>navigate(`/inventory/update/${p._id}`)}>Edit</button>
+                        <button className="btn-secondary btn-small" onClick={()=>notifySupplier(p)} title="Notify supplier about low stock">Notify Supplier</button>
                         <button className="btn-danger btn-small" onClick={()=>deleteItem(p._id)}>Delete</button>
                       </td>
                     </tr>

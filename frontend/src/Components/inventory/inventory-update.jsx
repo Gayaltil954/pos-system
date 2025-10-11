@@ -10,27 +10,26 @@ const InventoryUpdate = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [originalProduct, setOriginalProduct] = useState(null);
+  const [notifying, setNotifying] = useState(false);
+  const [lastNotifyMessage, setLastNotifyMessage] = useState(null); // { subject, text, threshold, sent, suppliers: [] }
   
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    category: 'coffee',
+    category: 'chinese',
     price: '',
     quantity: '',
     lowStockThreshold: '10',
     image: null
   });
 
-  // Cafe categories
+  // Cafe categories (standardized across inventory pages)
   const cafeCategories = [
-    { id: 'coffee', name: 'Coffee', icon: '☕' },
-    { id: 'tea', name: 'Tea', icon: '🍵' },
-    { id: 'pastries', name: 'Pastries', icon: '🥐' },
-    { id: 'sandwiches', name: 'Sandwiches', icon: '🥪' },
-    { id: 'desserts', name: 'Desserts', icon: '🍰' },
-    { id: 'beverages', name: 'Cold Beverages', icon: '🥤' },
-    { id: 'snacks', name: 'Snacks', icon: '🍪' },
-    { id: 'breakfast', name: 'Breakfast', icon: '🍳' }
+    { id: 'chinese', name: 'Chinese', icon: '🥡' },
+    { id: 'beverages', name: 'Beverages', icon: '🥤' },
+    { id: 'bakery', name: 'Bakery', icon: '🥐' },
+    { id: 'pizza', name: 'Pizza', icon: '🍕' },
+    { id: 'burgers', name: 'Burgers', icon: '🍔' },
   ];
 
   useEffect(() => {
@@ -49,22 +48,43 @@ const InventoryUpdate = () => {
       setFormData({
         name: product.name || '',
         description: product.description || '',
-        category: product.category || 'coffee',
+        category: product.category || 'chinese',
         price: product.price || '',
         quantity: product.quantity || '',
         lowStockThreshold: product.lowStockThreshold || '10',
+        image: null,
       });
     } catch (error) {
       toast.error('Failed to fetch product details');
       console.error('Error fetching product:', error);
-      navigate('/inventory/crud');
+      navigate('/inventory');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
+  const handleInputChange = async (e) => {
+    const { name, value, files } = e.target;
+    if (name === 'image' && files && files[0]) {
+      try {
+        const formDataUpload = new FormData();
+        formDataUpload.append('file', files[0]);
+        const resp = await axios.post('http://localhost:5000/upload', formDataUpload, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        const url = resp?.data?.file?.url || resp?.data?.url;
+        if (url) {
+          setFormData(prev => ({ ...prev, image: url }));
+          toast.success('Image uploaded');
+        } else {
+          toast.error('Upload succeeded but URL missing');
+        }
+      } catch (err) {
+        console.error(err);
+        toast.error('Image upload failed');
+      }
+      return;
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -72,18 +92,20 @@ const InventoryUpdate = () => {
     const errors = [];
     
     if (!formData.name.trim()) errors.push('Product name is required');
-    if (!formData.description.trim()) errors.push('Description is required');
+    // Description is optional; if provided, must be at least 10 characters
+    if (formData.description && formData.description.trim().length > 0 && formData.description.trim().length < 10) {
+      errors.push('Description must be at least 10 characters when provided');
+    }
     if (!formData.price || formData.price <= 0) errors.push('Valid price is required');
     if (!formData.quantity || formData.quantity < 0) errors.push('Valid quantity is required');
     if (formData.name.length < 2) errors.push('Product name must be at least 2 characters');
-    if (formData.description.length < 10) errors.push('Description must be at least 10 characters');
     
     return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const errors = validateForm();
     if (errors.length > 0) {
       errors.forEach(error => toast.error(error));
@@ -100,11 +122,16 @@ const InventoryUpdate = () => {
         quantity: formData.quantity ? Number(formData.quantity) : 0,
         lowStockThreshold: formData.lowStockThreshold ? Number(formData.lowStockThreshold) : 10,
       };
+      if (formData.image) {
+        payload.image = formData.image; // URL returned from backend /upload
+      }
 
-      await axios.put(`http://localhost:5000/inventory/${id}`, payload);
+      const res = await axios.put(`http://localhost:5000/inventory/${id}`, payload);
+      try { console.debug('Update status:', res?.status); } catch {}
 
+      // Navigate back to inventory list and request refresh
+      navigate('/inventory', { state: { refresh: true } });
       toast.success('Product updated successfully!');
-      navigate('/inventory/crud', { state: { refresh: true } });
     } catch (error) {
       toast.error('Failed to update product');
       console.error('Error updating product:', error);
@@ -114,7 +141,7 @@ const InventoryUpdate = () => {
   };
 
   const handleCancel = () => {
-    navigate('/inventory/crud');
+    navigate('/inventory');
   };
 
   const resetForm = () => {
@@ -128,8 +155,7 @@ const InventoryUpdate = () => {
         lowStockThreshold: originalProduct.lowStockThreshold || '10',
         image: null
       });
-      toast.info('Form reset to original values');
-       toast.success("Form reset successfully!");
+      toast('Form reset to original values');
     }
   };
 
@@ -145,6 +171,51 @@ const InventoryUpdate = () => {
       case 'out-of-stock': return 'Out of Stock';
       case 'low-stock': return 'Low Stock';
       default: return 'In Stock';
+    }
+  };
+
+  const buildNotificationText = (product, threshold) => {
+    const name = product?.name || formData.name;
+    const qty = Number(product?.quantity ?? formData.quantity ?? 0);
+    return {
+      subject: `Low stock alert: ${name}`,
+      text: `Hello,\n\nThis is an automated notification from the inventory system.\nProduct: ${name}\nCurrent stock: ${qty}\nThreshold: ${threshold}\n\nPlease arrange a refill at your earliest convenience.\n\nThank you.`,
+      threshold,
+    };
+  };
+
+  const notifySupplier = async () => {
+    if (!originalProduct?._id) return;
+    try {
+      setNotifying(true);
+      const threshold = Number(formData.lowStockThreshold || originalProduct.lowStockThreshold || 10);
+      const url = `http://localhost:5000/inventory/${originalProduct._id}/notify-low?threshold=${threshold}`;
+      const { data } = await axios.post(url);
+      const msg = buildNotificationText({ name: originalProduct.name, quantity: originalProduct.quantity }, threshold);
+      const sent = (data?.notifications || []).filter(n => n.status === 'fulfilled').length;
+      setLastNotifyMessage({ ...msg, sent, suppliers: data?.suppliers || [], notifications: data?.notifications || [] });
+      toast.success('Supplier notified successfully');
+      alert(`Notifications sent: ${sent}`);
+      try { console.debug('Notify result:', data); } catch {}
+    } catch (error) {
+      toast.error('Failed to notify supplier');
+      console.error('Notify supplier error:', error);
+    } finally {
+      setNotifying(false);
+    }
+  };
+
+  const deleteItem = async () => {
+    if (!originalProduct?._id) return;
+    const ok = window.confirm('Are you sure you want to delete this product? This action cannot be undone.');
+    if (!ok) return;
+    try {
+      await axios.delete(`http://localhost:5000/inventory/${originalProduct._id}`);
+      toast.success('Product deleted successfully');
+      navigate('/inventory', { state: { refresh: true } });
+    } catch (error) {
+      toast.error('Failed to delete product');
+      console.error('Delete product error:', error);
     }
   };
 
@@ -178,6 +249,24 @@ const InventoryUpdate = () => {
             <button className="btn-reset" onClick={resetForm}>
               <span className="btn-icon">🔄</span>
               Reset
+            </button>
+            <button
+              className="btn-notify"
+              type="button"
+              disabled={notifying || !(originalProduct && Number(originalProduct.quantity) <= Number(originalProduct.lowStockThreshold || 10))}
+              onClick={notifySupplier}
+              title={originalProduct && Number(originalProduct.quantity) > Number(originalProduct.lowStockThreshold || 10) ? 'Notify enabled only when stock is low' : 'Send low stock notification to suppliers'}
+            >
+              <span className="btn-icon">📣</span>
+              {notifying ? 'Notifying...' : 'Notify Supplier'}
+            </button>
+            <button
+              className="btn-danger"
+              type="button"
+              onClick={deleteItem}
+            >
+              <span className="btn-icon">🗑️</span>
+              Delete
             </button>
           </div>
         </div>
@@ -326,29 +415,40 @@ const InventoryUpdate = () => {
                   className="file-input"
                 />
                 <div className="field-hint">Leave empty to keep current image</div>
+                <div style={{ marginTop: 8 }}>
+                  <label htmlFor="imageUrl" className="small-label">Or paste Image URL</label>
+                  <input
+                    id="imageUrl"
+                    type="text"
+                    className="form-input"
+                    placeholder="http://localhost:5000/uploads/your-file.jpg"
+                    value={formData.image || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, image: e.target.value }))}
+                  />
+                  <div className="field-hint">You can use an existing file from /uploads</div>
+                </div>
+              </div>
+              <div className="form-group full-width">
+                <label htmlFor="description">Description</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Enter product description (minimum 10 characters)"
+                  rows="4"
+                  className="form-textarea"
+                />
+                {formData.description && formData.description.length < 10 && (
+                  <div className="field-error">Minimum 10 characters required</div>
+                )}
               </div>
             </div>
-
-            <div className="form-group full-width">
-              <label htmlFor="description">Description *</label>
-              <textarea
-                id="description"
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                placeholder="Enter product description (minimum 10 characters)"
-                rows="4"
-                required
-                className="form-textarea"
-              />
-              <div className="field-hint">Minimum 10 characters required</div>
-            </div>
-
             {/* Preview Section */}
             <div className="preview-section">
               <h3 className="preview-title">
                 <span className="preview-icon">👁️</span>
-                Live Preview
+                <span className="preview-title-text">Live Preview</span>
               </h3>
               <div className="preview-card">
                 <div className="preview-card-header">
@@ -390,6 +490,30 @@ const InventoryUpdate = () => {
               </button>
             </div>
           </form>
+          {lastNotifyMessage && (
+            <div className="notify-preview">
+              <h3 className="notify-title">Last Supplier Notification</h3>
+              <div className="notify-block">
+                <div><strong>Subject:</strong> {lastNotifyMessage.subject}</div>
+                <div><strong>Threshold:</strong> {lastNotifyMessage.threshold}</div>
+                <div style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>
+                  {lastNotifyMessage.text}
+                </div>
+                <div style={{ marginTop: 8 }}>
+                  <strong>Result:</strong> Sent {lastNotifyMessage.sent} notification(s)
+                </div>
+                {Array.isArray(lastNotifyMessage.notifications) && lastNotifyMessage.notifications.length > 0 && (
+                  <ul className="notify-result-list">
+                    {lastNotifyMessage.notifications.map((n, idx) => (
+                      <li key={idx}>
+                        {n.supplierName || n.supplierId}: {n.status}{n.error ? ` - ${String(n.error)}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

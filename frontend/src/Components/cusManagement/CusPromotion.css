@@ -1,0 +1,273 @@
+/* ===== Base Page ===== */
+.promotion-page {
+  min-height: 100vh;
+  padding: 20px;
+  margin-left: 200px;
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #0e6973, #083d42);
+  color: #fff;
+  animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Header ===== */
+.promotion-header {
+  text-align: center;
+  margin: 40px auto;
+  max-width: 700px;
+  position: relative;
+}
+
+.promotion-header::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 80px;
+  height: 3px;
+  background: #34d399;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+.promotion-header h1 {
+  font-size: 2.7rem;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.promo-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  background: linear-gradient(90deg, #f97316, #fb923c);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: #fff;
+  box-shadow: 0 3px 6px rgba(249, 115, 22, 0.4);
+}
+
+/* ===== Form Card ===== */
+.promo-form-card {
+  background: #ffffff;
+  color: #333;
+  max-width: 600px;
+  margin: 0 auto 50px auto;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+}
+
+.promo-form-card:hover {
+  transform: scale(1.01);
+}
+
+.promo-form-card h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #0e6973;
+  font-weight: 700;
+}
+
+/* ===== Form Inputs ===== */
+.promo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #0e6973;
+}
+
+input,
+textarea {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  transition: border-color 0.3s ease, background 0.3s ease;
+  font-family: "Poppins", sans-serif;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #34d399;
+  background: rgba(53, 52, 52, 0.05);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* ===== Submit Button ===== */
+.submit-btn {
+  background: #0e6973;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.submit-btn:hover {
+  background: #094d52;
+  transform: scale(1.05);
+}
+
+/* ===== Promotion Cards Grid ===== */
+.promotion-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 25px;
+  justify-content: center;
+  padding-bottom: 40px;
+}
+
+/* ===== Individual Promo Card ===== */
+.promo-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  max-width: 420px; /* Increased from 360px */
+  width: 100%;
+  margin-left: 25px;
+  position: relative;
+}
+
+
+.promo-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+}
+
+.promo-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.promo-info h3 {
+  font-size: 1.3rem;
+  color: #fff;
+  margin: 6px 0;
+}
+
+.promo-info p {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+/* ===== Prices ===== */
+.promo-prices {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.new-price {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #34d399;
+}
+
+.old-price {
+  font-size: 0.9rem;
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+/* ===== Buttons ===== */
+.promo-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.edit-btn,
+.delete-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.edit-btn {
+  background-color: #fbbf24;
+  color: #000;
+}
+
+.edit-btn:hover {
+  background-color: #d97706;
+  transform: scale(1.05);
+}
+
+.delete-btn {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+.delete-btn:hover {
+  background-color: #b91c1c;
+  transform: scale(1.05);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .promotion-page {
+    margin-left: 0;
+    padding: 15px;
+  }
+
+  .promo-form-card {
+    padding: 20px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .promotion-cards {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}

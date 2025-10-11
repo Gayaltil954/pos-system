@@ -1,74 +1,163 @@
-/* ====== Sidebar ====== */
+/* ====== Modern Sidebar ====== */
 .NavigationM-sidebar {
-  width: 220px;
-  background-color: #F5DDCA; /* Light Sand */
-  padding: 20px 0;
+  width: 260px;
+  background: linear-gradient(180deg, #1a202c 0%, #2d3748 100%);
+  padding: 25px 15px;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #D1A380; /* Warm Beige */
+  border-right: none;
   min-height: 100vh;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
 }
 
 /* Sidebar Logo */
 .NavigationM-logo {
-  font-size: 20px;
-  font-weight: bold;
-  color: #1E5B66; /* Deep Teal */
+  font-size: 24px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-align: center;
-  padding: 15px 0;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #D1A380; /* Warm Beige */
+  padding: 20px 10px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 /* Menu */
 .NavigationM-menu {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  padding: 0 10px;
 }
 
 .NavigationM-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
+  gap: 15px;
+  padding: 14px 18px;
   font-size: 15px;
-  color: #1E5B66; /* Deep Teal */
-  border-radius: 10px;
+  color: #e2e8f0;
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.NavigationM-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
 }
 
 .NavigationM-item:hover {
-  background-color: #8ED1D4; /* Light Aqua */
-  color: #fff;
+  background: rgba(102, 126, 234, 0.15);
+  color: #ffffff;
+  transform: translateX(5px);
+}
+
+.NavigationM-item:hover::before {
+  transform: scaleY(1);
 }
 
 .NavigationM-active {
-  background-color: #1E5B66; /* Deep Teal */
-  color: #FFD06F; /* Soft Yellow */
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(30, 91, 102, 0.3);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  transform: translateX(5px);
+}
+
+.NavigationM-active::before {
+  transform: scaleY(1);
 }
 
 /* Icons */
 .NavigationM-icon {
-  font-size: 18px;
+  font-size: 20px;
   color: inherit;
+  min-width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Labels */
 .NavigationM-label {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
 }
 
 /* Logout */
 .NavigationM-logout {
   margin-top: auto;
-  color: #F4A300; /* Bright Orange */
+  color: #fc8181;
+  border: 2px solid rgba(252, 129, 129, 0.3);
 }
 
 .NavigationM-logout:hover {
-  background-color: #8ED1D4; /* Light Aqua */
-  color: #1E5B66; /* Deep Teal */
+  background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 20px rgba(252, 129, 129, 0.4);
+}
+
+.NavigationM-logout .NavigationM-icon {
+  font-size: 22px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .NavigationM-sidebar {
+    width: 80px;
+    padding: 20px 10px;
+  }
+
+  .NavigationM-logo {
+    font-size: 16px;
+    padding: 15px 5px;
+  }
+
+  .NavigationM-label {
+    display: none;
+  }
+
+  .NavigationM-item {
+    justify-content: center;
+    padding: 14px 10px;
+  }
+
+  .NavigationM-icon {
+    font-size: 22px;
+  }
+}
+
+/* Smooth Scrollbar */
+.NavigationM-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.NavigationM-sidebar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+.NavigationM-sidebar::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 10px;
+}
+
+.NavigationM-sidebar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
 }

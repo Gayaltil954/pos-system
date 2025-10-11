@@ -4,11 +4,23 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config(); // ✅ CommonJS style
+const path = require("path");
 
 // IMPORT STRIPE
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const app = express();
+const multer = require("multer");
+
+// ✅ Configure Multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, "uploads/"),
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + "-" + file.originalname);
+  }
+});
+const upload = multer({ storage });
 
 // ✅ Import all route modules
 const billingRoutes = require("./Routes/Billing/BillingRoutes");
@@ -20,6 +32,7 @@ const userRoutes = require("./Routes/user/UserRoutes"); // ⬅️ User login/reg
 const holdOrdersRoutes = require("./Routes/Orders/holdOrdersRoutes");
 const tableRoutes = require("./Routes/TableRoutes/TableRoutes");// ⬅️ Table routes
 const stripeRoutes = require("./Routes/Stripe/StripeRoutes"); // ⬅️ Stripe routes
+const promotionRoutes = require("./Routes/cusRouters/promotionRouter");//cus promotion
 
 
 
@@ -32,6 +45,22 @@ app.use(express.urlencoded({ extended: true }));
 // ✅ Serve uploaded images
 app.use("/uploads", express.static("uploads"));
 
+app.use("/uploadPromo", express.static(path.join(__dirname, "uploadPromo")));
+
+// ✅ Generic file upload endpoint
+app.post("/upload", upload.single("file"), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+    const fileUrl = `http://localhost:5000/uploads/${req.file.filename}`;
+    res.json({ url: fileUrl, file: { url: fileUrl, filename: req.file.filename } });
+  } catch (error) {
+    console.error("Upload error:", error);
+    res.status(500).json({ error: "File upload failed" });
+  }
+});
+
 // ✅ Mount routes
 app.use("/billing", billingRoutes);
 app.use("/customers", customerRoutes);
@@ -42,6 +71,7 @@ app.use("/users", userRoutes);
 app.use("/hold-orders", holdOrdersRoutes);
 app.use("/tables", tableRoutes); // ✅ NEW
 app.use("/checkout",stripeRoutes);
+app.use("/api/promotion", promotionRoutes);
 
 
 

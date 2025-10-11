@@ -1,57 +1,45 @@
-// controllers/stripeController.js
-import Stripe from 'stripe';
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY); // store your secret key in .env
+const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
-export const checkout = async (req, res) => {
+// Create Payment Intent
+exports.createPaymentIntent = async (req, res) => {
+  const { amount, currency = "usd", userId } = req.body;
+
   try {
-    // RECEIVE PRODUCT AND CARD DETAILS FROM CLIENT
-    const { product, card } = req.body;
-
-    if (!product || !card) {
-      return res.status(400).json({ error: 'Product and card details are required.' });
-    }
-
-    // CREATE STRIPE PAYMENT TOKEN
-    const stripeToken = await stripe.tokens.create({
-      card,
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount, // amount in cents
+      currency,
     });
 
-    // CREATE STRIPE CUSTOMER
-    const stripeCustomer = await stripe.customers.create({
-      email: 'test@nishimwe.dev',
-      source: stripeToken.id,
-      address: {
-        line1: 'KK 137 ST',
-        postal_code: '10001',
-        city: 'Kigali',
-      },
-      shipping: {
-        name: 'Nishimwe',
-        address: {
-          line1: 'KK 137 ST',
-          postal_code: '10001',
-          city: 'Kigali',
-        },
-      },
-      name: 'NISHIMWE',
-    });
-
-    // CREATE STRIPE CHARGE
-    const stripeCharge = await stripe.charges.create({
-      amount: product.price * 100, // convert to cents
-      currency: 'usd',
-      customer: stripeCustomer.id,
-      description: `Purchased the ${product.name} for ${product.price}`,
-    });
-
-    // SEND RESPONSE
     res.status(200).json({
-      message: 'Payment was successful',
-      charge: stripeCharge,
+      clientSecret: paymentIntent.client_secret,
     });
   } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
+    console.error("Stripe Payment Error:", error);
+    res.status(500).json({ error: "Failed to create payment intent" });
   }
+};
+
+// Optional: webhook for Stripe events
+exports.handleWebhook = (req, res) => {
+  const sig = req.headers["stripe-signature"];
+  let event;
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      sig,
+      process.env.STRIPE_WEBHOOK_SECRET
+    );
+  } catch (err) {
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    const paymentIntent = event.data.object;
+    console.log("✅ Payment succeeded:", paymentIntent);
+
+    // TODO: update your DB: mark user purchase as verified
+  }
+
+  res.json({ received: true });
 };
