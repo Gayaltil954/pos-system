@@ -10,7 +10,7 @@ const DashboardHome = () => {
   const [stats, setStats] = useState({
     totalEmployees: 0,
     presentToday: 0,
-    totalSalary: 0,
+    totalOvertimePay: 0,
     monthlyOvertime: 0
   });
   const [recentActivity, setRecentActivity] = useState([]);
@@ -27,30 +27,56 @@ const DashboardHome = () => {
       const employees = empResponse.data.employees || [];
       
       // Fetch today's attendance
-      const today = new Date().toISOString().split('T')[0];
-      const attendanceResponse = await axios.get(
-        `${BASE}/employee/attendance/records?date=${today}`
-      );
-      const todayAttendance = attendanceResponse.data.attendance || [];
-
-      // Calculate stats
-      const presentToday = todayAttendance.filter(a => a.checkIn).length;
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       
-      // Calculate total monthly salary (simplified)
-      const totalSalary = employees.reduce((sum, emp) => sum + emp.basicSalary, 0);
+      const attendanceResponse = await axios.get(
+        `${BASE}/employee/attendance/records`
+      );
+      const allAttendance = attendanceResponse.data.attendance || [];
+      
+      // Filter today's attendance
+      const todayAttendance = allAttendance.filter(att => {
+        const attDate = new Date(att.date);
+        return attDate >= todayStart && att.checkIn;
+      });
+
+      // Calculate current month overtime and pay
+      const currentMonth = today.getMonth() + 1;
+      const currentYear = today.getFullYear();
+      
+      // Calculate total overtime pay for current month
+      let totalOvertimePay = 0;
+      let totalOvertimeHours = 0;
+
+      allAttendance.forEach(att => {
+        const attDate = new Date(att.date);
+        if (attDate.getMonth() + 1 === currentMonth && 
+            attDate.getFullYear() === currentYear &&
+            att.overtimeHours > 0) {
+          
+          const employee = employees.find(emp => emp._id === att.employeeId?._id);
+          if (employee) {
+            const overtimePay = att.overtimeHours * (employee.otRate || 0);
+            totalOvertimePay += overtimePay;
+            totalOvertimeHours += att.overtimeHours;
+          }
+        }
+      });
 
       setStats({
         totalEmployees: employees.length,
-        presentToday,
-        totalSalary,
-        monthlyOvertime: 45.5 // This would come from actual calculations
+        presentToday: todayAttendance.length,
+        totalOvertimePay,
+        monthlyOvertime: parseFloat(totalOvertimeHours.toFixed(1))
       });
 
       // Get recent activity (last 5 attendance records)
-      const activityResponse = await axios.get(
-        `${BASE}/employee/attendance/records?limit=5`
-      );
-      setRecentActivity(activityResponse.data.attendance || []);
+      const sortedActivity = [...allAttendance]
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, 5);
+      
+      setRecentActivity(sortedActivity);
 
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
@@ -82,7 +108,8 @@ const DashboardHome = () => {
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
+      year: 'numeric'
     });
   };
 
@@ -95,6 +122,9 @@ const DashboardHome = () => {
       <div className="dashboard-header">
         <h1>Employee Dashboard</h1>
         <p>Welcome to Cafe Management System</p>
+        <p className="dashboard-subtitle">
+          Current Month: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+        </p>
       </div>
 
       <div className="stats-grid">
@@ -112,8 +142,8 @@ const DashboardHome = () => {
         />
         <StatCard
           icon={DollarSign}
-          title="Monthly Salary"
-          value={`LKR ${stats.totalSalary.toLocaleString()}`}
+          title="Overtime Pay"
+          value={`LKR ${stats.totalOvertimePay.toLocaleString()}`}
           color="#ffc107"
         />
         <StatCard
@@ -154,6 +184,11 @@ const DashboardHome = () => {
                       <span className="activity-date">
                         {formatDate(activity.date)}
                       </span>
+                      {activity.overtimeHours > 0 && (
+                        <span className="overtime-badge">
+                          +{activity.overtimeHours}h OT
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -189,6 +224,16 @@ const DashboardHome = () => {
             >
               View Reports
             </button>
+          </div>
+          
+          <div className="dashboard-tips">
+            <h4>Quick Tips</h4>
+            <ul>
+              <li>• Use QR scanner for quick attendance tracking</li>
+              <li>• Calculate salaries at the end of each month</li>
+              <li>• Check reports for overtime analysis</li>
+              <li>• Update employee information regularly</li>
+            </ul>
           </div>
         </div>
       </div>

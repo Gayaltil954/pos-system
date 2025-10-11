@@ -25,6 +25,13 @@ const EmployeeSalary = () => {
         }
     };
 
+    // Calculate hourly rate from basic salary (assuming 8 hours per day, 22 days per month)
+    const calculateHourlyRate = (basicSalary) => {
+        const monthlyHours = 8 * 22; // 8 hours/day * 22 working days
+        const hourlyRate = monthlyHours;
+        return Math.round(hourlyRate * 100) / 100; // Round to 2 decimal places
+    };
+
     const calculateSalary = async () => {
         if (!selectedEmployee) {
             alert('Please select an employee');
@@ -38,7 +45,20 @@ const EmployeeSalary = () => {
                 month: parseInt(month),
                 year: parseInt(year)
             });
-            setSalaryReport(response.data.salaryReport);
+            
+            // Modify the salary report to use hourly rate calculations
+            const originalReport = response.data.salaryReport;
+            const hourlyRate = calculateHourlyRate(originalReport.basicSalary);
+            
+            const modifiedReport = {
+                ...originalReport,
+                hourlyRate: hourlyRate,
+                regularPay: originalReport.regularHours * hourlyRate,
+                // Keep overtime pay as it's already calculated with OT rate
+                totalSalary: (originalReport.regularHours * hourlyRate) + originalReport.overtimePay
+            };
+            
+            setSalaryReport(modifiedReport);
             
             // Fetch attendance details
             const attendanceResponse = await axios.get(
@@ -172,20 +192,24 @@ const EmployeeSalary = () => {
                         </div>
                         
                         <div className="salary-details">
-                            <h4>Salary Calculation</h4>
+                            <h4>Salary Calculation (Hourly Basis)</h4>
                             <table className="salary-table">
                                 <tbody>
                                     <tr>
-                                        <td>Basic Salary:</td>
-                                        <td>LKR {salaryReport.basicSalary.toLocaleString()}</td>
+                                        <td>Hourly Rate:</td>
+                                        <td>Rs. {salaryReport.hourlyRate?.toLocaleString()}/hr</td>
                                     </tr>
                                     <tr>
                                         <td>Total Worked Hours:</td>
                                         <td>{salaryReport.totalWorkedHours} hours</td>
                                     </tr>
                                     <tr>
-                                        <td>Regular Hours (5hrs/day):</td>
+                                        <td>Regular Hours ({salaryReport.presentDays} days × 5hrs/day):</td>
                                         <td>{salaryReport.regularHours} hours</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Regular Pay:</td>
+                                        <td>Rs. {salaryReport.regularPay?.toLocaleString()}</td>
                                     </tr>
                                     <tr>
                                         <td>Overtime Hours:</td>
@@ -193,15 +217,15 @@ const EmployeeSalary = () => {
                                     </tr>
                                     <tr>
                                         <td>Overtime Rate:</td>
-                                        <td>LKR {salaryReport.otRate}/hour</td>
+                                        <td>Rs. {salaryReport.otRate}/hour</td>
                                     </tr>
                                     <tr className="overtime-row">
                                         <td>Overtime Pay:</td>
-                                        <td>LKR {salaryReport.overtimePay.toLocaleString()}</td>
+                                        <td>Rs. {salaryReport.overtimePay.toLocaleString()}</td>
                                     </tr>
                                     <tr className="total-row">
                                         <td><strong>Total Salary:</strong></td>
-                                        <td><strong>LKR {salaryReport.totalSalary.toLocaleString()}</strong></td>
+                                        <td><strong>Rs. {salaryReport.totalSalary.toLocaleString()}</strong></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -233,6 +257,10 @@ const EmployeeSalary = () => {
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+
+                        <div className="calculation-note">
+                            <p><strong>Calculation Note:</strong> Regular hours are calculated at Rs. {salaryReport.hourlyRate}/hr, overtime hours at Rs. {salaryReport.otRate}/hr</p>
                         </div>
 
                         <div className="slip-footer">

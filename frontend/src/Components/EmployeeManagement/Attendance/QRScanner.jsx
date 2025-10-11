@@ -4,51 +4,50 @@ import { Html5QrcodeScanner } from 'html5-qrcode';
 import axios from 'axios';
 import './QRScanner.css';
 
+const BASE = "http://localhost:5000";
+
 const QRScanner = () => {
-    const [scanResult, setScanResult] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [employeeInfo, setEmployeeInfo] = useState(null);
-    const [scanHistory, setScanHistory] = useState([]);
-    const [cameraError, setCameraError] = useState(false);
-    const [isScannerActive, setIsScannerActive] = useState(false);
-    const [permissionDenied, setPermissionDenied] = useState(false);
-    const scannerRef = useRef(null);
-    const lastScanTimeRef = useRef(0);
-    const lastScanDataRef = useRef('');
-    const isCleaningUpRef = useRef(false);
-    const isInitializingRef = useRef(false);
+    const [kaviScanResult, setKaviScanResult] = useState(null);
+    const [kaviLoading, setKaviLoading] = useState(false);
+    const [kaviEmployeeInfo, setKaviEmployeeInfo] = useState(null);
+    const [kaviScanHistory, setKaviScanHistory] = useState([]);
+    const [kaviCameraError, setKaviCameraError] = useState(false);
+    const [kaviIsScannerActive, setKaviIsScannerActive] = useState(false);
+    const [kaviPermissionDenied, setKaviPermissionDenied] = useState(false);
+    const kaviScannerRef = useRef(null);
+    const kaviLastScanTimeRef = useRef(0);
+    const kaviLastScanDataRef = useRef('');
+    const kaviIsCleaningUpRef = useRef(false);
+    const kaviIsInitializingRef = useRef(false);
 
     useEffect(() => {
-        initializeScanner();
+        kaviInitializeScanner();
         
         return () => {
-            cleanupScanner();
+            kaviCleanupScanner();
         };
     }, []);
 
-    const cleanupScanner = async () => {
-        if (isCleaningUpRef.current) return;
+    const kaviCleanupScanner = async () => {
+        if (kaviIsCleaningUpRef.current) return;
         
-        isCleaningUpRef.current = true;
+        kaviIsCleaningUpRef.current = true;
         
-        if (scannerRef.current) {
+        if (kaviScannerRef.current) {
             try {
                 console.log("Starting scanner cleanup...");
                 
-                // Use a more gentle approach to cleanup
                 try {
-                    await scannerRef.current.clear();
+                    await kaviScannerRef.current.clear();
                 } catch (clearError) {
                     console.log("Scanner clear error (expected):", clearError);
                 }
 
-                // Clear the scanner container gently
-                const readerElement = document.getElementById('reader');
-                if (readerElement) {
-                    // Remove only scanner-specific elements, not the entire container
-                    const scannerElements = readerElement.querySelectorAll('div, video, canvas');
-                    scannerElements.forEach(element => {
-                        if (element.id !== 'reader') {
+                const kaviReaderElement = document.getElementById('kavi-reader');
+                if (kaviReaderElement) {
+                    const kaviScannerElements = kaviReaderElement.querySelectorAll('div, video, canvas');
+                    kaviScannerElements.forEach(element => {
+                        if (element.id !== 'kavi-reader') {
                             try {
                                 element.remove();
                             } catch (e) {
@@ -63,48 +62,45 @@ const QRScanner = () => {
             } catch (error) {
                 console.log("Scanner cleanup error:", error);
             } finally {
-                scannerRef.current = null;
-                setIsScannerActive(false);
+                kaviScannerRef.current = null;
+                setKaviIsScannerActive(false);
                 setTimeout(() => {
-                    isCleaningUpRef.current = false;
+                    kaviIsCleaningUpRef.current = false;
                 }, 100);
             }
         } else {
-            setIsScannerActive(false);
+            setKaviIsScannerActive(false);
             setTimeout(() => {
-                isCleaningUpRef.current = false;
+                kaviIsCleaningUpRef.current = false;
             }, 100);
         }
     };
 
-    const checkCameraPermissions = async () => {
+    const kaviCheckCameraPermissions = async () => {
         try {
-            // Check if browser supports mediaDevices
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 throw new Error('Camera API not supported in this browser');
             }
 
-            // Try to get camera permissions with timeout
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            const kaviController = new AbortController();
+            const kaviTimeoutId = setTimeout(() => kaviController.abort(), 5000);
 
-            const stream = await navigator.mediaDevices.getUserMedia({ 
+            const kaviStream = await navigator.mediaDevices.getUserMedia({ 
                 video: { 
                     facingMode: 'environment'
                 } 
             });
             
-            clearTimeout(timeoutId);
+            clearTimeout(kaviTimeoutId);
             
-            // Properly stop the stream
-            stream.getTracks().forEach(track => {
+            kaviStream.getTracks().forEach(track => {
                 track.stop();
             });
             return true;
         } catch (error) {
             console.log('Camera permission error:', error);
             if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-                setPermissionDenied(true);
+                setKaviPermissionDenied(true);
             } else if (error.name === 'AbortError') {
                 console.log('Camera permission check timed out');
             }
@@ -112,62 +108,53 @@ const QRScanner = () => {
         }
     };
 
-    // Function to prevent duplicate scans
-    const isDuplicateScan = (scanData) => {
-        const now = Date.now();
-        const timeSinceLastScan = now - lastScanTimeRef.current;
+    const kaviIsDuplicateScan = (kaviScanData) => {
+        const kaviNow = Date.now();
+        const kaviTimeSinceLastScan = kaviNow - kaviLastScanTimeRef.current;
         
-        // If same data scanned within 3 seconds, consider it a duplicate
-        if (scanData === lastScanDataRef.current && timeSinceLastScan < 3000) {
+        if (kaviScanData === kaviLastScanDataRef.current && kaviTimeSinceLastScan < 3000) {
             return true;
         }
         
-        lastScanTimeRef.current = now;
-        lastScanDataRef.current = scanData;
+        kaviLastScanTimeRef.current = kaviNow;
+        kaviLastScanDataRef.current = kaviScanData;
         return false;
     };
 
-    const initializeScanner = async () => {
-        // Prevent multiple initializations
-        if (isInitializingRef.current || isCleaningUpRef.current) {
+    const kaviInitializeScanner = async () => {
+        if (kaviIsInitializingRef.current || kaviIsCleaningUpRef.current) {
             console.log('Scanner initialization already in progress, skipping...');
             return;
         }
 
-        isInitializingRef.current = true;
+        kaviIsInitializingRef.current = true;
         
         try {
-            // Wait a bit before reinitializing to ensure clean state
             await new Promise(resolve => setTimeout(resolve, 500));
             
-            // Clear any existing scanner first
-            await cleanupScanner();
+            await kaviCleanupScanner();
 
-            // Reset states
-            setCameraError(false);
-            setPermissionDenied(false);
+            setKaviCameraError(false);
+            setKaviPermissionDenied(false);
 
-            // Check if scanner container exists and is ready
-            const readerElement = document.getElementById('reader');
-            if (!readerElement) {
+            const kaviReaderElement = document.getElementById('kavi-reader');
+            if (!kaviReaderElement) {
                 console.error('Scanner container not found');
-                setCameraError(true);
+                setKaviCameraError(true);
                 return;
             }
 
-            // Check camera permissions first
-            const hasPermission = await checkCameraPermissions();
-            if (!hasPermission) {
-                if (permissionDenied) {
-                    setCameraError(true);
+            const kaviHasPermission = await kaviCheckCameraPermissions();
+            if (!kaviHasPermission) {
+                if (kaviPermissionDenied) {
+                    setKaviCameraError(true);
                 }
                 return;
             }
 
             console.log("Creating new scanner instance...");
             
-            // Create scanner with more robust configuration
-            const scanner = new Html5QrcodeScanner('reader', {
+            const kaviScanner = new Html5QrcodeScanner('kavi-reader', {
                 qrbox: {
                     width: 250,
                     height: 250,
@@ -176,81 +163,72 @@ const QRScanner = () => {
                 aspectRatio: 1.0,
                 rememberLastUsedCamera: true,
                 showTorchButtonIfSupported: true,
-                supportedScanTypes: null, // Let the library handle this
+                supportedScanTypes: null,
             });
 
-            scannerRef.current = scanner;
+            kaviScannerRef.current = kaviScanner;
 
-            const success = async (result) => {
-                // Prevent multiple scans of the same QR code
-                if (isDuplicateScan(result)) {
+            const kaviSuccess = async (kaviResult) => {
+                if (kaviIsDuplicateScan(kaviResult)) {
                     console.log('Duplicate scan detected, ignoring...');
                     return;
                 }
 
-                if (loading) return;
+                if (kaviLoading) return;
                 
-                setLoading(true);
+                setKaviLoading(true);
                 try {
-                    // Send scan to backend
-                    const response = await axios.post('http://localhost:5000/employee/attendance/scan', {
-                        qrData: result
+                    const kaviResponse = await axios.post(`${BASE}/employee/attendance/scan`, {
+                        qrData: kaviResult
                     });
                     
-                    setScanResult(response.data);
+                    setKaviScanResult(kaviResponse.data);
                     
-                    // Get employee info
-                    const empResponse = await axios.get(`http://localhost:5000/employee/qr/${result}`);
-                    setEmployeeInfo(empResponse.data.employee);
+                    const kaviEmpResponse = await axios.get(`${BASE}/employee/qr/${kaviResult}`);
+                    setKaviEmployeeInfo(kaviEmpResponse.data.employee);
 
-                    // Add to scan history
-                    setScanHistory(prev => [{
-                        ...response.data,
-                        employee: empResponse.data.employee,
+                    setKaviScanHistory(kaviPrev => [{
+                        ...kaviResponse.data,
+                        employee: kaviEmpResponse.data.employee,
                         timestamp: new Date()
-                    }, ...prev.slice(0, 4)]);
+                    }, ...kaviPrev.slice(0, 4)]);
 
-                    // Stop scanner immediately after successful scan
-                    await cleanupScanner();
+                    await kaviCleanupScanner();
                     
-                    // Show result for 3 seconds, then reinitialize scanner
                     setTimeout(() => {
-                        setScanResult(null);
-                        setEmployeeInfo(null);
-                        if (!isCleaningUpRef.current) {
-                            setTimeout(initializeScanner, 1000);
+                        setKaviScanResult(null);
+                        setKaviEmployeeInfo(null);
+                        if (!kaviIsCleaningUpRef.current) {
+                            setTimeout(kaviInitializeScanner, 1000);
                         }
                     }, 3000);
 
-                } catch (error) {
-                    console.error('Scan error:', error);
-                    setScanResult({
-                        message: error.response?.data?.message || 'Scan failed',
+                } catch (kaviError) {
+                    console.error('Scan error:', kaviError);
+                    setKaviScanResult({
+                        message: kaviError.response?.data?.message || 'Scan failed',
                         type: 'error'
                     });
                     
-                    // Stop scanner on error too
-                    await cleanupScanner();
+                    await kaviCleanupScanner();
                     
                     setTimeout(() => {
-                        setScanResult(null);
-                        if (!isCleaningUpRef.current) {
-                            setTimeout(initializeScanner, 1000);
+                        setKaviScanResult(null);
+                        if (!kaviIsCleaningUpRef.current) {
+                            setTimeout(kaviInitializeScanner, 1000);
                         }
                     }, 3000);
                 }
-                setLoading(false);
+                setKaviLoading(false);
             };
 
-            const error = (err) => {
-                // Ignore errors during cleanup
-                if (isCleaningUpRef.current) {
-                    console.log('Error during cleanup (ignored):', err);
+            const kaviError = (kaviErr) => {
+                if (kaviIsCleaningUpRef.current) {
+                    console.log('Error during cleanup (ignored):', kaviErr);
                     return;
                 }
                 
-                // Filter out common expected errors
-                const ignoredErrors = [
+                const kaviIgnoredErrors = [
                     'The play() request was interrupted',
                     'RenderedCameraImpl video surface onabort()',
                     'VideoError',
@@ -259,246 +237,232 @@ const QRScanner = () => {
                     'AbortError'
                 ];
                 
-                const shouldIgnore = ignoredErrors.some(ignored => err.toString().includes(ignored));
+                const kaviShouldIgnore = kaviIgnoredErrors.some(kaviIgnored => kaviErr.toString().includes(kaviIgnored));
                 
-                if (shouldIgnore) {
-                    console.log('Expected scanner error (ignored):', err);
+                if (kaviShouldIgnore) {
+                    console.log('Expected scanner error (ignored):', kaviErr);
                     return;
                 }
                 
-                console.log("QR Scanner error:", err);
+                console.log("QR Scanner error:", kaviErr);
                 
-                // Handle specific error types
-                if (err.includes('NotAllowedError') || err.includes('PermissionDeniedError')) {
-                    setPermissionDenied(true);
-                    setCameraError(true);
-                } else if (err.includes('NotFoundError') || err.includes('NoCameraAvailableError')) {
-                    setCameraError(true);
+                if (kaviErr.includes('NotAllowedError') || kaviErr.includes('PermissionDeniedError')) {
+                    setKaviPermissionDenied(true);
+                    setKaviCameraError(true);
+                } else if (kaviErr.includes('NotFoundError') || kaviErr.includes('NoCameraAvailableError')) {
+                    setKaviCameraError(true);
                 } else {
-                    // For other errors, log but don't show error state
-                    console.log("Non-critical scanner error:", err);
+                    console.log("Non-critical scanner error:", kaviErr);
                 }
             };
 
-            // Use try-catch for render to handle any initialization errors
             try {
-                await scanner.render(success, error);
-                setIsScannerActive(true);
+                await kaviScanner.render(kaviSuccess, kaviError);
+                setKaviIsScannerActive(true);
                 console.log("Scanner initialized successfully");
-            } catch (renderError) {
-                console.log("Scanner render error:", renderError);
-                setCameraError(true);
+            } catch (kaviRenderError) {
+                console.log("Scanner render error:", kaviRenderError);
+                setKaviCameraError(true);
             }
 
-        } catch (error) {
-            if (isCleaningUpRef.current) return;
+        } catch (kaviError) {
+            if (kaviIsCleaningUpRef.current) return;
             
-            console.log("Scanner initialization error:", error);
-            // Don't set camera error for initialization errors, just log them
+            console.log("Scanner initialization error:", kaviError);
         } finally {
             setTimeout(() => {
-                isInitializingRef.current = false;
+                kaviIsInitializingRef.current = false;
             }, 200);
         }
     };
 
-    const getStatusColor = (type) => {
-        switch (type) {
-            case 'checkin': return '#28a745';
-            case 'checkout': return '#007bff';
-            case 'error': return '#dc3545';
-            default: return '#6c757d';
+    const kaviGetStatusColor = (kaviType) => {
+        switch (kaviType) {
+            case 'checkin': return '#10b981';
+            case 'checkout': return '#3b82f6';
+            case 'error': return '#ef4444';
+            default: return '#6b7280';
         }
     };
 
-    const handleManualScan = async () => {
-        // If scanner is active, clean it up first
-        if (isScannerActive) {
-            await cleanupScanner();
+    const kaviHandleManualScan = async () => {
+        if (kaviIsScannerActive) {
+            await kaviCleanupScanner();
         }
         
-        const manualId = prompt("Enter Employee ID manually (e.g., EMP1234):");
-        if (manualId && manualId.trim()) {
-            const qrData = manualId.trim().startsWith('EMP:') ? manualId.trim() : `EMP:${manualId.trim()}`;
+        const kaviManualId = prompt("Enter Employee ID manually (e.g., EMP1234):");
+        if (kaviManualId && kaviManualId.trim()) {
+            const kaviQrData = kaviManualId.trim().startsWith('EMP:') ? kaviManualId.trim() : `EMP:${kaviManualId.trim()}`;
             
-            // Prevent duplicate manual scans
-            if (isDuplicateScan(qrData)) {
+            if (kaviIsDuplicateScan(kaviQrData)) {
                 alert('Please wait a moment before scanning the same employee again.');
-                setTimeout(initializeScanner, 1000);
+                setTimeout(kaviInitializeScanner, 1000);
                 return;
             }
             
-            handleQRScan(qrData);
+            kaviHandleQRScan(kaviQrData);
         } else {
-            // If user cancels manual entry, reinitialize scanner
-            setTimeout(initializeScanner, 1000);
+            setTimeout(kaviInitializeScanner, 1000);
         }
     };
 
-    const handleQRScan = async (qrData) => {
-        if (loading) return;
+    const kaviHandleQRScan = async (kaviQrData) => {
+        if (kaviLoading) return;
         
-        setLoading(true);
+        setKaviLoading(true);
         try {
-            const response = await axios.post('http://localhost:5000/employee/attendance/scan', {
-                qrData: qrData
+            const kaviResponse = await axios.post(`${BASE}/employee/attendance/scan`, {
+                qrData: kaviQrData
             });
             
-            setScanResult(response.data);
+            setKaviScanResult(kaviResponse.data);
             
-            const empResponse = await axios.get(`http://localhost:5000/employee/qr/${qrData}`);
-            setEmployeeInfo(empResponse.data.employee);
+            const kaviEmpResponse = await axios.get(`${BASE}/employee/qr/${kaviQrData}`);
+            setKaviEmployeeInfo(kaviEmpResponse.data.employee);
 
-            setScanHistory(prev => [{
-                ...response.data,
-                employee: empResponse.data.employee,
+            setKaviScanHistory(kaviPrev => [{
+                ...kaviResponse.data,
+                employee: kaviEmpResponse.data.employee,
                 timestamp: new Date()
-            }, ...prev.slice(0, 4)]);
+            }, ...kaviPrev.slice(0, 4)]);
 
-            // Show result for 3 seconds, then clear
             setTimeout(() => {
-                setScanResult(null);
-                setEmployeeInfo(null);
-                // Reinitialize scanner if it was manually turned off
-                if (!isScannerActive && !isCleaningUpRef.current) {
-                    setTimeout(initializeScanner, 1000);
+                setKaviScanResult(null);
+                setKaviEmployeeInfo(null);
+                if (!kaviIsScannerActive && !kaviIsCleaningUpRef.current) {
+                    setTimeout(kaviInitializeScanner, 1000);
                 }
             }, 3000);
 
-        } catch (error) {
-            console.error('Scan error:', error);
-            setScanResult({
-                message: error.response?.data?.message || 'Scan failed',
+        } catch (kaviError) {
+            console.error('Scan error:', kaviError);
+            setKaviScanResult({
+                message: kaviError.response?.data?.message || 'Scan failed',
                 type: 'error'
             });
             
             setTimeout(() => {
-                setScanResult(null);
-                // Reinitialize scanner if it was manually turned off
-                if (!isScannerActive && !isCleaningUpRef.current) {
-                    setTimeout(initializeScanner, 1000);
+                setKaviScanResult(null);
+                if (!kaviIsScannerActive && !kaviIsCleaningUpRef.current) {
+                    setTimeout(kaviInitializeScanner, 1000);
                 }
             }, 3000);
         }
-        setLoading(false);
+        setKaviLoading(false);
     };
 
-    const retryCamera = () => {
-        setCameraError(false);
-        setPermissionDenied(false);
-        setTimeout(initializeScanner, 500);
+    const kaviRetryCamera = () => {
+        setKaviCameraError(false);
+        setKaviPermissionDenied(false);
+        setTimeout(kaviInitializeScanner, 500);
     };
 
-    const refreshScanner = async () => {
-        await cleanupScanner();
-        setCameraError(false);
-        setPermissionDenied(false);
+    const kaviRefreshScanner = async () => {
+        await kaviCleanupScanner();
+        setKaviCameraError(false);
+        setKaviPermissionDenied(false);
         setTimeout(() => {
-            initializeScanner();
+            kaviInitializeScanner();
         }, 1000);
     };
 
-    const requestCameraPermission = async () => {
+    const kaviRequestCameraPermission = async () => {
         try {
-            // Directly request camera permission
-            const stream = await navigator.mediaDevices.getUserMedia({ 
+            const kaviStream = await navigator.mediaDevices.getUserMedia({ 
                 video: true 
             });
             
-            // Permission granted, stop the stream and initialize scanner
-            stream.getTracks().forEach(track => track.stop());
-            setPermissionDenied(false);
-            setCameraError(false);
-            setTimeout(initializeScanner, 500);
-        } catch (error) {
-            console.log('Permission request failed:', error);
-            setPermissionDenied(true);
-            setCameraError(true);
+            kaviStream.getTracks().forEach(track => track.stop());
+            setKaviPermissionDenied(false);
+            setKaviCameraError(false);
+            setTimeout(kaviInitializeScanner, 500);
+        } catch (kaviError) {
+            console.log('Permission request failed:', kaviError);
+            setKaviPermissionDenied(true);
+            setKaviCameraError(true);
         }
     };
 
-    // Function to manually stop the scanner
-    const stopScanner = async () => {
-        await cleanupScanner();
+    const kaviStopScanner = async () => {
+        await kaviCleanupScanner();
     };
 
-    // Function to start the scanner manually
-    const startScanner = () => {
-        initializeScanner();
+    const kaviStartScanner = () => {
+        kaviInitializeScanner();
     };
 
     return (
-        <div className="qr-scanner-container">
-            <div className="qr-scanner-header">
+        <div className="kavi-qr-scanner-container">
+            <div className="kavi-qr-scanner-header">
                 <h2>Employee Attendance Scanner</h2>
                 <p>Scan employee QR code to mark attendance</p>
             </div>
 
-            <div className="scanner-options">
-                <button onClick={handleManualScan} className="manual-scan-btn">
+            <div className="kavi-scanner-options">
+                <button onClick={kaviHandleManualScan} className="kavi-manual-scan-btn">
                     📝 Manual Entry
                 </button>
-                <button onClick={refreshScanner} className="refresh-scanner-btn">
+                <button onClick={kaviRefreshScanner} className="kavi-refresh-scanner-btn">
                     🔄 Refresh Scanner
                 </button>
-                {isScannerActive && (
-                    <button onClick={stopScanner} className="stop-scanner-btn">
+                {kaviIsScannerActive && (
+                    <button onClick={kaviStopScanner} className="kavi-stop-scanner-btn">
                         ⏹️ Stop Scanner
                     </button>
                 )}
-                {!isScannerActive && !cameraError && (
-                    <button onClick={startScanner} className="start-scanner-btn">
+                {!kaviIsScannerActive && !kaviCameraError && (
+                    <button onClick={kaviStartScanner} className="kavi-start-scanner-btn">
                         ▶️ Start Scanner
                     </button>
                 )}
-                {cameraError && (
-                    <button onClick={retryCamera} className="retry-camera-btn">
+                {kaviCameraError && (
+                    <button onClick={kaviRetryCamera} className="kavi-retry-camera-btn">
                         📷 Retry Camera
                     </button>
                 )}
             </div>
 
-            <div className="scanner-status">
-                {isScannerActive && !cameraError && (
-                    <div className="status-active">
+            <div className="kavi-scanner-status">
+                {kaviIsScannerActive && !kaviCameraError && (
+                    <div className="kavi-status-active">
                         🟢 Scanner Active - Point camera at QR code
                         <br />
                         <small>Camera will turn off automatically after scanning</small>
                     </div>
                 )}
-                {!isScannerActive && !cameraError && (
-                    <div className="status-inactive">
+                {!kaviIsScannerActive && !kaviCameraError && (
+                    <div className="kavi-status-inactive">
                         ⏸️ Scanner Paused - Click "Start Scanner" to begin
                     </div>
                 )}
-                {cameraError && (
-                    <div className="status-error">
-                        🔴 {permissionDenied ? 'Camera Permission Required' : 'Camera Error'}
+                {kaviCameraError && (
+                    <div className="kavi-status-error">
+                        🔴 {kaviPermissionDenied ? 'Camera Permission Required' : 'Camera Error'}
                     </div>
                 )}
-                {loading && (
-                    <div className="status-loading">⏳ Processing Scan...</div>
+                {kaviLoading && (
+                    <div className="kavi-status-loading">⏳ Processing Scan...</div>
                 )}
             </div>
 
-            <div className="qr-scanner-content">
-                <div className="scanner-section">
-                    {cameraError ? (
-                        <div className="camera-error">
-                            <div className="error-icon">
-                                {permissionDenied ? '🔒' : '📷❌'}
+            <div className="kavi-qr-scanner-content">
+                <div className="kavi-scanner-section">
+                    {kaviCameraError ? (
+                        <div className="kavi-camera-error">
+                            <div className="kavi-error-icon">
+                                {kaviPermissionDenied ? '🔒' : '📷❌'}
                             </div>
                             <h4>
-                                {permissionDenied ? 'Camera Permission Required' : 'Camera Not Available'}
+                                {kaviPermissionDenied ? 'Camera Permission Required' : 'Camera Not Available'}
                             </h4>
                             <p>
-                                {permissionDenied 
+                                {kaviPermissionDenied 
                                     ? 'Please allow camera access to use the QR scanner'
                                     : 'This could be due to:'
                                 }
                             </p>
                             
-                            {!permissionDenied && (
+                            {!kaviPermissionDenied && (
                                 <ul>
                                     <li>Camera permissions denied</li>
                                     <li>No camera available</li>
@@ -506,23 +470,23 @@ const QRScanner = () => {
                                 </ul>
                             )}
                             
-                            <div className="camera-actions">
-                                {permissionDenied ? (
-                                    <button onClick={requestCameraPermission} className="permission-btn">
+                            <div className="kavi-camera-actions">
+                                {kaviPermissionDenied ? (
+                                    <button onClick={kaviRequestCameraPermission} className="kavi-permission-btn">
                                         Allow Camera Access
                                     </button>
                                 ) : (
-                                    <button onClick={retryCamera} className="retry-btn">
+                                    <button onClick={kaviRetryCamera} className="kavi-retry-btn">
                                         Retry Camera
                                     </button>
                                 )}
-                                <button onClick={handleManualScan} className="manual-fallback-btn">
+                                <button onClick={kaviHandleManualScan} className="kavi-manual-fallback-btn">
                                     Use Manual Entry
                                 </button>
                             </div>
                             
-                            {permissionDenied && (
-                                <div className="permission-instructions">
+                            {kaviPermissionDenied && (
+                                <div className="kavi-permission-instructions">
                                     <p><strong>How to enable camera access:</strong></p>
                                     <ul>
                                         <li>Look for a camera icon in your browser's address bar</li>
@@ -534,24 +498,24 @@ const QRScanner = () => {
                             )}
                         </div>
                     ) : (
-                        <div className="scanner-wrapper">
-                            <div id="reader" className="qr-reader"></div>
-                            {!isScannerActive && !loading && (
-                                <div className="scanner-overlay">
-                                    <div className="scanner-paused">
-                                        <div className="paused-icon">⏸️</div>
+                        <div className="kavi-scanner-wrapper">
+                            <div id="kavi-reader" className="kavi-qr-reader"></div>
+                            {!kaviIsScannerActive && !kaviLoading && (
+                                <div className="kavi-scanner-overlay">
+                                    <div className="kavi-scanner-paused">
+                                        <div className="kavi-paused-icon">⏸️</div>
                                         <h4>Scanner Paused</h4>
                                         <p>Camera is turned off</p>
-                                        <button onClick={startScanner} className="start-overlay-btn">
+                                        <button onClick={kaviStartScanner} className="kavi-start-overlay-btn">
                                             Start Scanner
                                         </button>
                                     </div>
                                 </div>
                             )}
-                            {loading && (
-                                <div className="scanner-overlay">
-                                    <div className="loading-spinner">
-                                        <div className="spinner"></div>
+                            {kaviLoading && (
+                                <div className="kavi-scanner-overlay">
+                                    <div className="kavi-loading-spinner">
+                                        <div className="kavi-spinner"></div>
                                         Processing Scan...
                                     </div>
                                 </div>
@@ -559,26 +523,26 @@ const QRScanner = () => {
                         </div>
                     )}
                     
-                    {scanResult && (
+                    {kaviScanResult && (
                         <div 
-                            className="scan-result" 
-                            style={{ borderColor: getStatusColor(scanResult.type) }}
+                            className="kavi-scan-result" 
+                            style={{ borderColor: kaviGetStatusColor(kaviScanResult.type) }}
                         >
-                            <div className="result-icon">
-                                {scanResult.type === 'checkin' && '✅'}
-                                {scanResult.type === 'checkout' && '🔄'}
-                                {scanResult.type === 'error' && '❌'}
+                            <div className="kavi-result-icon">
+                                {kaviScanResult.type === 'checkin' && '✅'}
+                                {kaviScanResult.type === 'checkout' && '🔄'}
+                                {kaviScanResult.type === 'error' && '❌'}
                             </div>
-                            <div className="result-content">
-                                <h4>{scanResult.type === 'error' ? 'Error' : 'Success'}</h4>
-                                <p>{scanResult.message}</p>
-                                {scanResult.workedHours && (
-                                    <div className="work-details">
-                                        <p><strong>Worked Hours:</strong> {scanResult.workedHours}</p>
-                                        <p><strong>Overtime Hours:</strong> {scanResult.overtimeHours}</p>
+                            <div className="kavi-result-content">
+                                <h4>{kaviScanResult.type === 'error' ? 'Error' : 'Success'}</h4>
+                                <p>{kaviScanResult.message}</p>
+                                {kaviScanResult.workedHours && (
+                                    <div className="kavi-work-details">
+                                        <p><strong>Worked Hours:</strong> {kaviScanResult.workedHours}</p>
+                                        <p><strong>Overtime Hours:</strong> {kaviScanResult.overtimeHours}</p>
                                     </div>
                                 )}
-                                <div className="scanner-status-note">
+                                <div className="kavi-scanner-status-note">
                                     <small>Scanner will restart automatically in a few seconds...</small>
                                 </div>
                             </div>
@@ -586,49 +550,49 @@ const QRScanner = () => {
                     )}
                 </div>
 
-                <div className="info-section">
-                    {employeeInfo && (
-                        <div className="employee-card">
+                <div className="kavi-info-section">
+                    {kaviEmployeeInfo && (
+                        <div className="kavi-employee-card">
                             <h3>Employee Information</h3>
-                            <div className="employee-details">
-                                <div className="detail-item">
+                            <div className="kavi-employee-details">
+                                <div className="kavi-detail-item">
                                     <label>Name:</label>
-                                    <span>{employeeInfo.firstName} {employeeInfo.lastName}</span>
+                                    <span>{kaviEmployeeInfo.firstName} {kaviEmployeeInfo.lastName}</span>
                                 </div>
-                                <div className="detail-item">
+                                <div className="kavi-detail-item">
                                     <label>Employee ID:</label>
-                                    <span>{employeeInfo.Employee_ID}</span>
+                                    <span>{kaviEmployeeInfo.Employee_ID}</span>
                                 </div>
-                                <div className="detail-item">
+                                <div className="kavi-detail-item">
                                     <label>Position:</label>
-                                    <span>{employeeInfo.position}</span>
+                                    <span>{kaviEmployeeInfo.position}</span>
                                 </div>
-                                <div className="detail-item">
+                                <div className="kavi-detail-item">
                                     <label>Basic Salary:</label>
-                                    <span>LKR {employeeInfo.basicSalary?.toLocaleString()}</span>
+                                    <span>LKR {kaviEmployeeInfo.basicSalary?.toLocaleString()}</span>
                                 </div>
-                                <div className="detail-item">
+                                <div className="kavi-detail-item">
                                     <label>OT Rate:</label>
-                                    <span>LKR {employeeInfo.otRate}/hour</span>
+                                    <span>LKR {kaviEmployeeInfo.otRate}/hour</span>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {scanHistory.length > 0 && (
-                        <div className="scan-history">
+                    {kaviScanHistory.length > 0 && (
+                        <div className="kavi-scan-history">
                             <h4>Recent Scans</h4>
-                            {scanHistory.map((scan, index) => (
-                                <div key={index} className="history-item">
-                                    <div className="history-type" style={{ color: getStatusColor(scan.type) }}>
-                                        {scan.type === 'checkin' ? 'IN' : scan.type === 'checkout' ? 'OUT' : 'ERR'}
+                            {kaviScanHistory.map((kaviScan, kaviIndex) => (
+                                <div key={kaviIndex} className="kavi-history-item">
+                                    <div className="kavi-history-type" style={{ color: kaviGetStatusColor(kaviScan.type) }}>
+                                        {kaviScan.type === 'checkin' ? 'IN' : kaviScan.type === 'checkout' ? 'OUT' : 'ERR'}
                                     </div>
-                                    <div className="history-details">
-                                        <span className="employee-name">
-                                            {scan.employee?.firstName} {scan.employee?.lastName}
+                                    <div className="kavi-history-details">
+                                        <span className="kavi-employee-name">
+                                            {kaviScan.employee?.firstName} {kaviScan.employee?.lastName}
                                         </span>
-                                        <span className="scan-time">
-                                            {scan.timestamp.toLocaleTimeString()}
+                                        <span className="kavi-scan-time">
+                                            {kaviScan.timestamp.toLocaleTimeString()}
                                         </span>
                                     </div>
                                 </div>
@@ -638,7 +602,7 @@ const QRScanner = () => {
                 </div>
             </div>
 
-            <div className="scanner-instructions">
+            <div className="kavi-scanner-instructions">
                 <h4>Instructions:</h4>
                 <ul>
                     <li>Ensure good lighting when scanning QR codes</li>
@@ -648,7 +612,7 @@ const QRScanner = () => {
                     <li>Each employee can only check in/out once per day</li>
                     <li><strong>Camera automatically turns off after each scan to prevent duplicates</strong></li>
                     <li>Use "Manual Entry" if camera is not working</li>
-                    <li>Use "Refreh Scanner" if scanner stops responding</li>
+                    <li>Use "Refresh Scanner" if scanner stops responding</li>
                     <li>Allow camera permissions when prompted by your browser</li>
                 </ul>
             </div>
