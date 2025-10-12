@@ -14,10 +14,17 @@ const CusPromotion = () => {
   });
   const [editingId, setEditingId] = useState(null);
 
+  // New states
+  const [selectedPromos, setSelectedPromos] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState([]);
+  const [filterOption, setFilterOption] = useState("all"); // all | best
+
   const API_URL = "http://localhost:5000/api/promotion";
   const IMAGE_BASE_URL = "http://localhost:5000/uploadPromo/";
-  
 
+  // Fetch promotions
   const fetchPromotions = async () => {
     try {
       const res = await axios.get(API_URL);
@@ -31,59 +38,45 @@ const CusPromotion = () => {
     fetchPromotions();
   }, []);
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  // Add / Edit Promotion
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  // ✅ Validation: Prices must be valid numbers
-  const newPriceNum = parseFloat(formData.price);
-  const oldPriceNum = parseFloat(formData.oldPrice);
-
-  // ✅ Validation: New price must be lower than old price
-  if (newPriceNum >= oldPriceNum) {
-    alert("⚠️ The new price must be lower than the old price.");
-    return;
-  }
-
-  // 🧾 Prepare form data for backend
-  const formDataToSend = new FormData();
-  formDataToSend.append("title", formData.title.trim());
-  formDataToSend.append("desc", formData.desc.trim());
-  formDataToSend.append("price", formData.price.trim());
-  formDataToSend.append("oldPrice", formData.oldPrice.trim());
-
-  if (formData.image instanceof File) {
-    formDataToSend.append("image", formData.image);
-  }
-
-  try {
-    if (editingId) {
-      await axios.put(`${API_URL}/${editingId}`, formDataToSend, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      setEditingId(null);
-    } else {
-      await axios.post(`${API_URL}/add`, formDataToSend, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+    const newPriceNum = parseFloat(formData.price);
+    const oldPriceNum = parseFloat(formData.oldPrice);
+    if (oldPriceNum && newPriceNum >= oldPriceNum) {
+      alert("⚠️ The new price must be lower than the old price.");
+      return;
     }
 
-    // Reset form after success
-    setFormData({
-      title: "",
-      desc: "",
-      price: "",
-      oldPrice: "",
-      image: "",
-    });
+    const formDataToSend = new FormData();
+    formDataToSend.append("title", formData.title.trim());
+    formDataToSend.append("desc", formData.desc.trim());
+    formDataToSend.append("price", formData.price.trim());
+    formDataToSend.append("oldPrice", formData.oldPrice.trim());
+    if (formData.image instanceof File) {
+      formDataToSend.append("image", formData.image);
+    }
 
-    fetchPromotions();
-  } catch (err) {
-    console.error("Upload failed:", err.response?.data || err.message);
-    alert("❌ Upload failed. Check console for details.");
-  }
-};
+    try {
+      if (editingId) {
+        await axios.put(`${API_URL}/${editingId}`, formDataToSend, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setEditingId(null);
+      } else {
+        await axios.post(`${API_URL}/add`, formDataToSend, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      }
 
-
+      setFormData({ title: "", desc: "", price: "", oldPrice: "", image: "" });
+      fetchPromotions();
+    } catch (err) {
+      console.error("Upload failed:", err.response?.data || err.message);
+      alert("❌ Upload failed. Check console for details.");
+    }
+  };
 
   const handleEdit = (promo) => {
     setFormData({
@@ -103,6 +96,61 @@ const CusPromotion = () => {
     }
   };
 
+  // Select promo checkbox
+  const handlePromoSelect = (id) => {
+    setSelectedPromos((prev) =>
+      prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
+    );
+  };
+
+  // Open customer modal
+  const openCustomerModal = async () => {
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/customers/allWithTransactions"
+      );
+      setCustomers(res.data);
+      setShowCustomerModal(true);
+    } catch (err) {
+      console.error("Failed to load customers:", err);
+    }
+  };
+
+  // Select individual customer
+  const handleCustomerSelect = (id) => {
+    setSelectedCustomerIds((prev) =>
+      prev.includes(id) ? prev.filter((cid) => cid !== id) : [...prev, id]
+    );
+  };
+
+  // Send promotions
+  const sendPromotionsToCustomers = async () => {
+    if (selectedCustomerIds.length === 0 && filterOption !== "all") {
+      alert("Please select at least one customer or choose 'All Customers'.");
+      return;
+    }
+
+    try {
+      await axios.post("http://localhost:5000/customers/sendEmails", {
+        promotionIds: selectedPromos,
+        customerIds:
+          selectedCustomerIds.length > 0
+            ? selectedCustomerIds
+            : filterOption === "all"
+            ? "all"
+            : [],
+      });
+
+      alert("✅ Promotions sent successfully!");
+      setShowCustomerModal(false);
+      setSelectedPromos([]);
+      setSelectedCustomerIds([]);
+    } catch (err) {
+      console.error("Failed to send emails:", err);
+      alert("❌ Failed to send promotions.");
+    }
+  };
+
   return (
     <div className="promotion-page">
       <CusNavi />
@@ -112,7 +160,7 @@ const CusPromotion = () => {
         <h1>Promotion Management</h1>
       </div>
 
-      {/* 🧾 Input Form inside a Card */}
+      {/* Add/Edit Promotion Form */}
       <div className="promo-form-card">
         <h2>{editingId ? "✏️ Edit Promotion" : "➕ Add New Promotion"}</h2>
         <form className="promo-form" onSubmit={handleSubmit}>
@@ -192,19 +240,28 @@ const CusPromotion = () => {
         </form>
       </div>
 
-      {/* 🧃 Promotion List */}
+      {/* Promotion Cards */}
       <div className="promotion-cards">
         {promotions.map((promo) => (
           <div key={promo._id} className="promo-card">
-            <img
-              src={
-                promo.image
-                  ? `${IMAGE_BASE_URL}${promo.image}`
-                  : "https://via.placeholder.com/200x150?text=No+Image"
-              }
-              alt={promo.title}
-              className="promo-img"
-            />
+            <div className="promo-card-header">
+              <input
+                type="checkbox"
+                className="promo-checkbox"
+                checked={selectedPromos.includes(promo._id)}
+                onChange={() => handlePromoSelect(promo._id)}
+              />
+              <img
+                src={
+                  promo.image
+                    ? `${IMAGE_BASE_URL}${promo.image}`
+                    : "https://via.placeholder.com/200x150?text=No+Image"
+                }
+                alt={promo.title}
+                className="promo-img"
+              />
+            </div>
+
             <div className="promo-info">
               <h3>{promo.title}</h3>
               <p>{promo.desc}</p>
@@ -228,6 +285,96 @@ const CusPromotion = () => {
           </div>
         ))}
       </div>
+
+      {/* Send Promotion Button */}
+      {selectedPromos.length > 0 && (
+        <div className="send-promo-section">
+          <button className="send-btn" onClick={openCustomerModal}>
+            📧 Send to Customers ({selectedPromos.length})
+          </button>
+        </div>
+      )}
+
+      {/* Customer Modal */}
+      {showCustomerModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>📋 Select Customers</h3>
+
+            <div className="filter-section">
+              <label>Filter:</label>
+              <select
+                value={filterOption}
+                onChange={(e) => setFilterOption(e.target.value)}
+              >
+                <option value="all">All Customers</option>
+                <option value="best">Best Buyers</option>
+              </select>
+            </div>
+
+            {/* ✅ Select All */}
+            <div className="select-all-section">
+              <input
+                type="checkbox"
+                id="selectAll"
+                checked={
+                  selectedCustomerIds.length ===
+                    customers.filter((cus) =>
+                      filterOption === "best" ? cus.totalSpent >= 5000 : true
+                    ).length && customers.length > 0
+                }
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    const filteredIds = customers
+                      .filter((cus) =>
+                        filterOption === "best" ? cus.totalSpent >= 5000 : true
+                      )
+                      .map((cus) => cus._id);
+                    setSelectedCustomerIds(filteredIds);
+                  } else {
+                    setSelectedCustomerIds([]);
+                  }
+                }}
+              />
+              <label htmlFor="selectAll">Select All Customers</label>
+            </div>
+
+            <div className="customer-list">
+              {customers
+                .filter((cus) =>
+                  filterOption === "best" ? cus.totalSpent >= 5000 : true
+                )
+                .map((cus) => (
+                  <div key={cus._id} className="customer-item">
+                    <input
+                      type="checkbox"
+                      checked={selectedCustomerIds.includes(cus._id)}
+                      onChange={() => handleCustomerSelect(cus._id)}
+                    />
+                    <span>
+                      {cus.Cname} ({cus.Cemail})
+                    </span>
+                  </div>
+                ))}
+            </div>
+
+            <div className="modal-actions">
+              <button
+                onClick={sendPromotionsToCustomers}
+                className="send-btn"
+              >
+                📤 Send Emails
+              </button>
+              <button
+                onClick={() => setShowCustomerModal(false)}
+                className="cancel-btn"
+              >
+                ❌ Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

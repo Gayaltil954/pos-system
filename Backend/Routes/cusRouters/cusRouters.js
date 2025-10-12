@@ -5,6 +5,8 @@ const router = express.Router();
 const Customer = require('../../Model/cusModel/cusModel.js'); 
 //Insert customer controller
 const cusController = require("../../Controller/cusControllers/cusControllers.js");
+const PromController = require("../../Controller/cusControllers/promotionController.js");
+
 router.get("/allWithTransactions", cusController.getAllCustomersWithTransactions);
 router.get("/", cusController.getAllCustomers);
 router.post("/addCustomer", cusController.insertCustomer);
@@ -16,6 +18,7 @@ router.post("/addPoint", cusController.addPoint);
 router.post("/billsByCustomer", cusController.getBillsByCustomerId);
 router.post("/sendPromotion", cusController.sendPromotionEmail);
 router.post("/getPromotionPreview", cusController.getPromotionPreview);
+router.post("/sendEmails", PromController.sendPromotionEmails);
 
 
 

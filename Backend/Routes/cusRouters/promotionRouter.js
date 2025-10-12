@@ -32,4 +32,5 @@ router.get("/:id", getPromotionById);
 router.put("/:id", upload.single("image"), updatePromotion);
 router.delete("/:id", deletePromotion);
 
+
 module.exports = router;

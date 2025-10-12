@@ -361,6 +361,92 @@
   background: white;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
+/* Wrapper for the customer search */
+.customer-search {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  margin: 20px auto;
+  font-family: 'Arial', sans-serif;
+}
+
+/* Input field */
+.customer-search input {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.customer-search input:focus {
+  border-color: #5100ff;
+  box-shadow: 0 0 8px rgba(81, 0, 255, 0.3);
+}
+
+/* Search button */
+.customer-search button {
+  padding: 10px 20px;
+  background-color: #5100ff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.customer-search button:hover {
+  background-color: #6a33ff;
+}
+
+/* Display customer info */
+.customer-search p {
+  margin-top: 10px;
+  font-size: 16px;
+  color: #333;
+}
+
+/* Redeem section */
+.redeem-section {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Redeem button */
+.redeem-section button {
+  padding: 10px 20px;
+  background-color: #28a745;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.redeem-section button:hover {
+  background-color: #3fd27f;
+}
+
+/* Redeemed points display */
+.redeem-section p {
+  font-size: 16px;
+  color: #555;
+  font-weight: 500;
+}
+
 
 /* Responsive Design */
 @media (max-width: 1024px) {

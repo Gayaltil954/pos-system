@@ -193,7 +193,7 @@ export default function SupplierRead() {
                         }
                       />
                     ) : (
-                      `Rs. ${item.accountBalance?.toFixed(2)}`
+                      `$. ${item.accountBalance?.toFixed(2)}`
                     )}
                   </td>
 
@@ -223,9 +223,9 @@ export default function SupplierRead() {
                     <ul>
                       {item.productsSupplied?.map((p, i) => (
                         <li key={i}>
-                          {p.productName} ({p.quantitySupplied} × Rs.
+                          {p.productName} ({p.quantitySupplied} × $.
                           {p.unitPrice}) ={" "}
-                          <strong>Rs.{p.totalAmount?.toFixed(2)}</strong>
+                          <strong>$.{p.totalAmount?.toFixed(2)}</strong>
                         </li>
                       ))}
                     </ul>

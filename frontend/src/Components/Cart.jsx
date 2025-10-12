@@ -214,7 +214,8 @@ const Cart = ({
       status: "Pending",
       redeemedPoints,
     };
-
+   
+    
     navigate("/payment", { state: { orderData, customer } });
   };
 

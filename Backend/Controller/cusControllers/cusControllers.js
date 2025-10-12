@@ -194,15 +194,15 @@ const addPoint = async (req, res) => {
         `
       };
 
-      await transporter.sendMail(mailOptions);
+      // await transporter.sendMail(mailOptions);
     }
     return res.status(200).json({
-      message: "Points updated and email sent successfully",
-      customer
+      // message: "Points updated and email sent successfully",
+      // customer
     });
   } catch (err) {
-    console.error("Error updating points:", err);
-    return res.status(500).json({ message: "Internal server error", error: err.message });
+    // console.error("Error updating points:", err);
+    // return res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };
 

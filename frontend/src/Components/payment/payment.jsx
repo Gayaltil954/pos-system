@@ -22,13 +22,16 @@ const Payment = ({setHoldId,holdId,
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState(order.paymentMethod || "Cash");
   const [notes, setNotes] = useState(order.notes || "");
-  const [customerEmail, setCustomerEmail] = useState("");
+  const [customer, setCustomer] = useState(location.state.customer || "");
+  const [customerEmail, setCustomerEmail] = useState(location?.state?.customer?.Cemail || "");
   const [loading, setLoading] = useState(false);
 
   const subtotal = order.subtotal || 0;
   const tax = order.tax || 0;
   const discount = order.discount || 0;
   const total = order.totalAmount || 0;
+console.log(customerEmail);
+
 
   // Quick amount buttons
   const handleQuickAmount = (value) => {

@@ -136,7 +136,7 @@ const Reports = () => {
                     </div>
                     <div className="kavi-summary-card">
                         <h3>Total Salary</h3>
-                        <p className="kavi-number">Rs. {kaviSummary.totalSalary?.toLocaleString()}</p>
+                        <p className="kavi-number">$. {kaviSummary.totalSalary?.toLocaleString()}</p>
                     </div>
                     <div className="kavi-summary-card">
                         <h3>Total Overtime</h3>
@@ -172,10 +172,10 @@ const Reports = () => {
                                 <td className="kavi-employee-id">{emp.Employee_ID}</td>
                                 <td className="kavi-present-days">{emp.presentDays}</td>
                                 <td className="kavi-overtime">{emp.totalOvertime} hrs</td>
-                                <td className="kavi-hourly-rate">Rs. {emp.hourlyRate?.toLocaleString()}/hr</td>
-                                <td className="kavi-regular-pay">Rs. {emp.regularPay?.toLocaleString()}</td>
-                                <td className="kavi-overtime-pay">Rs. {emp.overtimePay.toLocaleString()}</td>
-                                <td className="kavi-total-salary kavi-first-letter">Rs. {emp.totalSalary.toLocaleString()}</td>
+                                <td className="kavi-hourly-rate">$. {emp.hourlyRate?.toLocaleString()}/hr</td>
+                                <td className="kavi-regular-pay">$. {emp.regularPay?.toLocaleString()}</td>
+                                <td className="kavi-overtime-pay">$. {emp.overtimePay.toLocaleString()}</td>
+                                <td className="kavi-total-salary kavi-first-letter">$. {emp.totalSalary.toLocaleString()}</td>
                             </tr>
                         ))}
                     </tbody>

@@ -99,7 +99,7 @@ const CusFullReport = () => {
       "Phone",
       "Loyalty Points",
       "No. of Bills",
-      "Total Spent (Rs)",
+      "Total Spent ($)",
     ];
 
     const tableRows = filteredCustomers.map((cus) => {
@@ -174,7 +174,7 @@ const CusFullReport = () => {
                 <th>Phone</th>
                 <th>Loyalty Points</th>
                 <th>Bill Count</th>
-                <th>Total Spent (Rs)</th>
+                <th>Total Spent ($)</th>
               </tr>
             </thead>
             <tbody>
