@@ -46,8 +46,6 @@ const SendWelcomeEmail = async (employee) => {
                 <p>Hello ${employee.firstName},</p>
                 <p>Your Employee ID: <strong>${employee.Employee_ID}</strong></p>
                 <p>Position: <strong>${employee.position}</strong></p>
-                <p>Basic Salary: <strong>Rs. ${employee.basicSalary.toLocaleString()}</strong></p>
-                <p>Overtime Rate: <strong>Rs. ${employee.otRate}/hour</strong></p>
                 <p>Please use your QR code for attendance tracking.</p>
                 <p>Regards,<br/>Cafe HR Team</p>
             `,
@@ -140,16 +138,11 @@ const getById = async (req, res) => {
 // Update employee
 const updateEmployee = async (req, res) => {
     try {
-        const { firstName, lastName, email, position, age, address, basicSalary, otRate } = req.body;
+        const { firstName, lastName, email, position, age, address } = req.body;
         const updateData = { firstName, lastName, email, position, age, address };
-        
         if (req.file) {
             updateData.Add_Image = req.file.path;
         }
-        
-        // Update salary fields if provided
-        if (basicSalary) updateData.basicSalary = basicSalary;
-        if (otRate) updateData.otRate = otRate;
 
         const employee = await Employee.findByIdAndUpdate(
             req.params.id,
@@ -238,8 +231,8 @@ const scanAttendance = async (req, res) => {
             const workedHours = workedMs / (1000 * 60 * 60);
             attendance.workedHours = parseFloat(workedHours.toFixed(2));
             
-            // Calculate overtime (more than 8 hours is standard work day)
-            attendance.overtimeHours = Math.max(0, workedHours - 8);
+            // Calculate overtime (more than 5 hours)
+            attendance.overtimeHours = Math.max(0, workedHours - 5);
             
             await attendance.save();
             
@@ -313,18 +306,18 @@ const calculateSalary = async (req, res) => {
         let totalWorkedHours = 0;
         let totalOvertimeHours = 0;
         let presentDays = 0;
+        let regularHours = 0;
 
         attendanceRecords.forEach(record => {
             totalWorkedHours += record.workedHours;
             totalOvertimeHours += record.overtimeHours;
+            regularHours += Math.min(record.workedHours, 5);
             presentDays++;
         });
 
         const basicSalary = employee.basicSalary;
-        const dailyRate = basicSalary / 26; // Assuming 26 working days per month
-        const regularSalary = presentDays * (dailyRate / 8 * 8); // 8 hours per day
         const overtimePay = totalOvertimeHours * employee.otRate;
-        const totalSalary = regularSalary + overtimePay;
+        const totalSalary = overtimePay;
 
         const salaryReport = {
             employee: {
@@ -336,10 +329,8 @@ const calculateSalary = async (req, res) => {
             basicSalary,
             presentDays,
             totalWorkedHours: parseFloat(totalWorkedHours.toFixed(2)),
-            regularHours: parseFloat((totalWorkedHours - totalOvertimeHours).toFixed(2)),
+            regularHours: parseFloat(regularHours.toFixed(2)),
             totalOvertimeHours: parseFloat(totalOvertimeHours.toFixed(2)),
-            dailyRate: parseFloat(dailyRate.toFixed(2)),
-            regularSalary: parseFloat(regularSalary.toFixed(2)),
             overtimePay: parseFloat(overtimePay.toFixed(2)),
             totalSalary: parseFloat(totalSalary.toFixed(2)),
             otRate: employee.otRate
@@ -419,11 +410,8 @@ const getMonthlyReport = async (req, res) => {
             const empAttendance = attendance.filter(a => a.employeeId._id.toString() === employee._id.toString());
             const presentDays = empAttendance.filter(a => a.checkOut).length;
             const totalOvertime = empAttendance.reduce((sum, a) => sum + a.overtimeHours, 0);
-            
-            const dailyRate = employee.basicSalary / 26;
-            const regularSalary = presentDays * (dailyRate / 8 * 8);
             const overtimePay = totalOvertime * employee.otRate;
-            const totalSalary = regularSalary + overtimePay;
+            const totalSalary = employee.basicSalary + overtimePay;
 
             return {
                 employee: `${employee.firstName} ${employee.lastName}`,
@@ -432,7 +420,6 @@ const getMonthlyReport = async (req, res) => {
                 presentDays,
                 totalOvertime: parseFloat(totalOvertime.toFixed(2)),
                 basicSalary: employee.basicSalary,
-                regularSalary: parseFloat(regularSalary.toFixed(2)),
                 overtimePay: parseFloat(overtimePay.toFixed(2)),
                 totalSalary: parseFloat(totalSalary.toFixed(2))
             };
@@ -440,8 +427,6 @@ const getMonthlyReport = async (req, res) => {
 
         const summary = {
             totalEmployees: employees.length,
-            totalBasicSalary: reportData.reduce((sum, emp) => sum + emp.basicSalary, 0),
-            totalOvertimePay: reportData.reduce((sum, emp) => sum + emp.overtimePay, 0),
             totalSalary: reportData.reduce((sum, emp) => sum + emp.totalSalary, 0),
             totalOvertime: reportData.reduce((sum, emp) => sum + emp.totalOvertime, 0),
             period: `${month}/${year}`
