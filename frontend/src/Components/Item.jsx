@@ -9,6 +9,7 @@ const Item = ({ onAddToCart }) => {
   const [products, setProducts] = useState([]);
   const [searchName, setSearchName] = useState("");
   const [searchedItem, setSearchedItem] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   // Fetch products from API
   useEffect(() => {
@@ -23,6 +24,18 @@ const Item = ({ onAddToCart }) => {
 
     fetchProducts();
   }, []);
+
+  // Filter products by selected category
+  const filteredProducts = products.filter((product) => {
+    if (selectedCategory === "All") return true;
+    return product.category.toLowerCase() === selectedCategory.toLowerCase();
+  });
+
+  // Handle category selection
+  const handleCategoryClick = (category) => {
+    setSelectedCategory(category);
+    setSearchedItem(null); // Clear search when changing category
+  };
 
   // Search by product name
   const handleSearch = () => {
@@ -48,7 +61,11 @@ const Item = ({ onAddToCart }) => {
       </div>
         <div className="categories">
           {categories.map((cat, index) => (
-            <button key={index} className="category-btn">
+            <button 
+              key={index} 
+              className={`category-btn ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => handleCategoryClick(cat)}
+            >
               {cat}
             </button>
           ))}
@@ -89,12 +106,13 @@ const Item = ({ onAddToCart }) => {
       </header>
 
       <div className="products">
-        {products.map((product) => (
-          <div
-            key={product._id}
-            className="product-card"
-            onClick={() => onAddToCart(product)}
-          >
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map((product) => (
+            <div
+              key={product._id}
+              className="product-card"
+              onClick={() => onAddToCart(product)}
+            >
             {/* Display uploaded image from inventory or fallback to placeholder */}
             {product.image ? (
               <img
@@ -115,7 +133,12 @@ const Item = ({ onAddToCart }) => {
             <p className="stock">In Stock ({product.quantity})</p>
             <p className="category">{product.category}</p>
           </div>
-        ))}
+          ))
+        ) : (
+          <div className="no-products">
+            <p>No products found in this category</p>
+          </div>
+        )}
       </div>
     </main>
   );
