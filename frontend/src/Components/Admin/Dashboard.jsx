@@ -32,34 +32,51 @@ export default function Dashboard() {
   const [salesData, setSalesData] = useState([]);
   const [categoryData, setCategoryData] = useState([]);
   const [recentOrders, setRecentOrders] = useState([]);
+  const [connectionStatus, setConnectionStatus] = useState('connecting');
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   useEffect(() => {
+    console.log('🚀 Dashboard mounted - Starting initial data fetch...');
     fetchDashboardData();
-    const interval = setInterval(fetchDashboardData, 30000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      console.log('🔄 Auto-refresh triggered (30s interval)');
+      fetchDashboardData();
+    }, 30000);
+    return () => {
+      console.log('👋 Dashboard unmounted - Cleaning up interval');
+      clearInterval(interval);
+    };
   }, []);
 
   const fetchDashboardData = async () => {
     try {
+      console.log('🔄 Fetching dashboard data...');
       setLoading(true);
+      setConnectionStatus('connecting');
 
-      const [
-        inventoryRes,
-        customersRes,
-        employeesRes,
-        suppliersRes,
-        tablesRes,
-        ordersRes,
-        billingRes,
-      ] = await Promise.all([
-        axios.get("http://localhost:5000/inventory").catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/customers").catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/employee").catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/suppliers").catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/tables").catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/hold-orders").catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/billing").catch(() => ({ data: [] })),
-      ]);
+      // Fetch data from all endpoints
+      const inventoryRes = await axios.get("http://localhost:5000/inventory");
+      console.log('✅ Inventory:', inventoryRes.data.length, 'items');
+
+      const customersRes = await axios.get("http://localhost:5000/customers");
+      console.log('✅ Customers:', customersRes.data.length, 'customers');
+
+      const employeesRes = await axios.get("http://localhost:5000/employee");
+      console.log('✅ Employees:', employeesRes.data.length, 'employees');
+
+      const suppliersRes = await axios.get("http://localhost:5000/suppliers");
+      console.log('✅ Suppliers:', suppliersRes.data.length, 'suppliers');
+
+      const tablesRes = await axios.get("http://localhost:5000/tables");
+      console.log('✅ Tables:', tablesRes.data.length, 'tables');
+
+      const ordersRes = await axios.get("http://localhost:5000/hold-orders");
+      console.log('✅ Hold Orders:', ordersRes.data.length, 'orders');
+
+      const billingRes = await axios.get("http://localhost:5000/billing");
+      // Note: billing endpoint returns { bills: [...] } not just an array
+      const billingData = billingRes.data.bills || billingRes.data || [];
+      console.log('✅ Billing Records:', billingData.length, 'records');
 
       const inventory = inventoryRes.data;
       const categoryMap = {};
@@ -72,10 +89,10 @@ export default function Dashboard() {
         value: categoryMap[key],
       }));
 
-      const billings = billingRes.data;
+      // Use billingData instead of billingRes.data
       const last7Days = getLast7Days();
       const salesByDay = last7Days.map((day) => {
-        const dayTotal = billings
+        const dayTotal = billingData
           .filter((bill) => {
             const billDate = new Date(bill.date).toLocaleDateString();
             return billDate === day;
@@ -89,9 +106,11 @@ export default function Dashboard() {
       });
 
       const today = new Date().toLocaleDateString();
-      const todaysSales = billings
+      const todaysSales = billingData
         .filter((bill) => new Date(bill.date).toLocaleDateString() === today)
         .reduce((sum, bill) => sum + (bill.totalAmount || 0), 0);
+      
+      console.log('💰 Today\'s Sales:', todaysSales);
 
       const tables = tablesRes.data;
       const tableStats = {
@@ -115,10 +134,28 @@ export default function Dashboard() {
       setSalesData(salesByDay);
       setCategoryData(categoryChartData);
       setRecentOrders(recentOrdersData);
+      setConnectionStatus('connected');
+      setLastUpdated(new Date());
       setLoading(false);
+      
+      console.log('✅ Dashboard updated successfully!', {
+        todaysSales,
+        inventoryItems: inventory.length,
+        customers: customersRes.data.length,
+        pendingOrders: ordersRes.data.length,
+      });
     } catch (error) {
-      console.error("Error fetching dashboard data:", error);
+      console.error("❌ Error fetching dashboard data:", error);
+      console.error("Error details:", {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
+      setConnectionStatus('error');
       setLoading(false);
+      
+      // Show alert to user
+      alert(`Connection Error: ${error.message}\n\nPlease ensure:\n1. Backend server is running on http://localhost:5000\n2. Check browser console for details`);
     }
   };
 
@@ -140,6 +177,27 @@ export default function Dashboard() {
         <div className="dashboard-loading">
           <div className="spinner"></div>
           <p>Loading Dashboard...</p>
+          {connectionStatus === 'error' && (
+            <div className="error-message">
+              <p style={{ color: '#ef4444', marginTop: '20px' }}>
+                ⚠️ Connection Error: Unable to fetch data
+              </p>
+              <button 
+                onClick={fetchDashboardData}
+                style={{
+                  marginTop: '10px',
+                  padding: '10px 20px',
+                  background: '#6E77EE',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                Retry Connection
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -166,6 +224,18 @@ export default function Dashboard() {
           <div>
             <h1>Welcome back, Admin 👋</h1>
             <p>Real-time dashboard - Auto-refresh every 30 seconds</p>
+            <div className="header-status">
+              <span className={`connection-status ${connectionStatus}`}>
+                {connectionStatus === 'connected' && '● Connected'}
+                {connectionStatus === 'connecting' && '○ Connecting...'}
+                {connectionStatus === 'error' && '● Connection Error'}
+              </span>
+              {lastUpdated && (
+                <span className="last-updated">
+                  Last updated: {lastUpdated.toLocaleTimeString()}
+                </span>
+              )}
+            </div>
           </div>
           <button className="refresh-btn-header" onClick={fetchDashboardData}>
             🔄 Refresh Now
