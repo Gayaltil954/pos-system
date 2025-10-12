@@ -57,7 +57,7 @@ const Sidebar = () => {
           <span>Reports</span>
         </NavLink>
 
-        <NavLink to="/employee/account" className="sidebar-link">
+        <NavLink to="/dashboard" className="sidebar-link">
           <ArrowLeft size={20} />
           <span>Back</span>
         </NavLink>

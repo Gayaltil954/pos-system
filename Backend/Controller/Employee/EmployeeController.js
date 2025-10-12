@@ -26,38 +26,6 @@ const generateQRCode = async (employeeId) => {
     }
 };
 
-// Send Welcome Email
-const SendWelcomeEmail = async (employee) => {
-    try {
-        const transporter = nodemailer.createTransporter({
-            service: "gmail",
-            auth: {
-                user: "your-email@gmail.com",
-                pass: "your-email-password",
-            },
-        });
-
-        const mailOptions = {
-            from: "your-email@gmail.com",
-            to: employee.email,
-            subject: "Welcome to Our Cafe!",
-            html: `
-                <h2>Welcome to Our Cafe Team!</h2>
-                <p>Hello ${employee.firstName},</p>
-                <p>Your Employee ID: <strong>${employee.Employee_ID}</strong></p>
-                <p>Position: <strong>${employee.position}</strong></p>
-                <p>Please use your QR code for attendance tracking.</p>
-                <p>Regards,<br/>Cafe HR Team</p>
-            `,
-        };
-
-        await transporter.sendMail(mailOptions);
-        console.log("Email sent to:", employee.email);
-    } catch (error) {
-        console.error("Error sending email:", error);
-    }
-};
-
 // Get all employees
 const getAllEmployees = async (req, res) => {
     try {
@@ -111,7 +79,6 @@ const addEmployee = async (req, res) => {
         });
 
         await employee.save();
-        SendWelcomeEmail(employee);
 
         return res.status(201).json({ 
             employee,
@@ -135,29 +102,120 @@ const getById = async (req, res) => {
     }
 };
 
-// Update employee
+// Update employee - COMPLETELY FIXED VERSION
 const updateEmployee = async (req, res) => {
     try {
+        console.log("Update request received for ID:", req.params.id);
+        console.log("Request body:", req.body);
+        console.log("File:", req.file);
+
         const { firstName, lastName, email, position, age, address } = req.body;
-        const updateData = { firstName, lastName, email, position, age, address };
+        
+        // Validate required fields
+        if (!firstName || !lastName || !email || !position || !age || !address) {
+            return res.status(400).json({ 
+                message: "All fields are required" 
+            });
+        }
+
+        // Find employee first
+        const existingEmployee = await Employee.findById(req.params.id);
+        if (!existingEmployee) {
+            return res.status(404).json({ message: "Employee not found" });
+        }
+
+        // Check if email is being changed to an existing one (excluding current employee)
+        if (email !== existingEmployee.email) {
+            const emailExists = await Employee.findOne({ 
+                email: email.trim(), 
+                _id: { $ne: req.params.id } 
+            });
+            if (emailExists) {
+                return res.status(400).json({ 
+                    message: "Another employee with this email already exists" 
+                });
+            }
+        }
+
+        // Prepare update data
+        const updateData = { 
+            firstName: firstName.trim(), 
+            lastName: lastName.trim(), 
+            email: email.trim().toLowerCase(), 
+            position: position.trim(), 
+            age: parseInt(age), 
+            address: address.trim()
+        };
+
+        // Handle image update if new file is provided
         if (req.file) {
+            console.log("New image provided:", req.file.path);
+            
+            // Delete old image if it exists and is not the default
+            if (existingEmployee.Add_Image && 
+                fs.existsSync(existingEmployee.Add_Image) &&
+                !existingEmployee.Add_Image.includes('default')) {
+                try {
+                    fs.unlinkSync(existingEmployee.Add_Image);
+                    console.log("Old image deleted:", existingEmployee.Add_Image);
+                } catch (fileError) {
+                    console.error("Error deleting old image:", fileError);
+                }
+            }
             updateData.Add_Image = req.file.path;
         }
 
-        const employee = await Employee.findByIdAndUpdate(
+        // Update salary if position changed
+        if (position !== existingEmployee.position) {
+            const salaryInfo = salaryConfig[position] || { basic: 25000, otRate: 100 };
+            updateData.basicSalary = salaryInfo.basic;
+            updateData.otRate = salaryInfo.otRate;
+            console.log("Salary updated for new position:", position);
+        }
+
+        // Perform the update
+        const updatedEmployee = await Employee.findByIdAndUpdate(
             req.params.id,
             updateData,
-            { new: true }
+            { 
+                new: true, 
+                runValidators: true 
+            }
         );
-        if (!employee) return res.status(404).json({ message: "No Employee Found" });
+
+        if (!updatedEmployee) {
+            return res.status(404).json({ message: "Employee not found after update" });
+        }
+
+        console.log("Employee updated successfully:", updatedEmployee._id);
 
         return res.status(200).json({
-            employee,
+            employee: updatedEmployee,
             message: "Employee updated successfully"
         });
+
     } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Unable To Update Employee", error: err.message });
+        console.error("Update employee error:", err);
+        
+        // Handle specific MongoDB errors
+        if (err.name === 'ValidationError') {
+            const errors = Object.values(err.errors).map(error => error.message);
+            return res.status(400).json({ 
+                message: "Validation Error", 
+                error: errors.join(', ') 
+            });
+        }
+        
+        if (err.code === 11000) {
+            return res.status(400).json({ 
+                message: "Duplicate field value entered" 
+            });
+        }
+
+        return res.status(500).json({ 
+            message: "Unable To Update Employee", 
+            error: err.message 
+        });
     }
 };
 
@@ -170,6 +228,11 @@ const deleteEmployee = async (req, res) => {
         // Delete associated QR code
         if (employee.qrCode && fs.existsSync(employee.qrCode)) {
             fs.unlinkSync(employee.qrCode);
+        }
+        
+        // Delete associated image
+        if (employee.Add_Image && fs.existsSync(employee.Add_Image)) {
+            fs.unlinkSync(employee.Add_Image);
         }
         
         return res.status(200).json({ message: "Employee Successfully Deleted" });
@@ -439,14 +502,16 @@ const getMonthlyReport = async (req, res) => {
     }
 };
 
-exports.getAllEmployees = getAllEmployees;
-exports.addEmployee = addEmployee;
-exports.getById = getById;
-exports.updateEmployee = updateEmployee;
-exports.deleteEmployee = deleteEmployee;
-exports.scanAttendance = scanAttendance;
-exports.getAttendance = getAttendance;
-exports.calculateSalary = calculateSalary;
-exports.getEmployeeByQR = getEmployeeByQR;
-exports.generateIDCard = generateIDCard;
-exports.getMonthlyReport = getMonthlyReport;
+module.exports = {
+    getAllEmployees,
+    addEmployee,
+    getById,
+    updateEmployee,
+    deleteEmployee,
+    scanAttendance,
+    getAttendance,
+    calculateSalary,
+    getEmployeeByQR,
+    generateIDCard,
+    getMonthlyReport
+};
