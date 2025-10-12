@@ -146,7 +146,7 @@ function App() {
         <Route path="attendance-records" element={<AttendanceRecords />} />
         <Route path="salary" element={<EmployeeSalary />} />
         <Route path="reports" element={<Reports />} />
-        <Route path="account" element={<Account />} />
+        <Route path="account" element={<Dashboard />} />
         <Route path="id-card/:id" element={<EmployeeIDCard />} />
       </Route>
 

@@ -1,14 +1,12 @@
-// frontend/src/Components/EmployeeManagement/Sidebar/Sidebar.jsx
 import React from "react";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   UserPlus,
   Users,
-  CheckSquare,
   Wallet,
   BarChart2,
-  User,
+  ArrowLeft,
   QrCode,
   Clock,
   IdCard
@@ -60,8 +58,8 @@ const Sidebar = () => {
         </NavLink>
 
         <NavLink to="/employee/account" className="sidebar-link">
-          <User size={20} />
-          <span>Account</span>
+          <ArrowLeft size={20} />
+          <span>Back</span>
         </NavLink>
       </nav>
     </div>

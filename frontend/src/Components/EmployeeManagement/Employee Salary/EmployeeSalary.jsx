@@ -197,7 +197,7 @@ const EmployeeSalary = () => {
                                 <tbody>
                                     <tr>
                                         <td>Hourly Rate:</td>
-                                        <td>$. {salaryReport.hourlyRate?.toLocaleString()}/hr</td>
+                                        <td>LKR. {salaryReport.hourlyRate?.toLocaleString()}/hr</td>
                                     </tr>
                                     <tr>
                                         <td>Total Worked Hours:</td>
@@ -209,7 +209,7 @@ const EmployeeSalary = () => {
                                     </tr>
                                     <tr>
                                         <td>Regular Pay:</td>
-                                        <td>$. {salaryReport.regularPay?.toLocaleString()}</td>
+                                        <td>LKR. {salaryReport.regularPay?.toLocaleString()}</td>
                                     </tr>
                                     <tr>
                                         <td>Overtime Hours:</td>
@@ -217,15 +217,15 @@ const EmployeeSalary = () => {
                                     </tr>
                                     <tr>
                                         <td>Overtime Rate:</td>
-                                        <td>$. {salaryReport.otRate}/hour</td>
+                                        <td>LKR. {salaryReport.otRate}/hour</td>
                                     </tr>
                                     <tr className="overtime-row">
                                         <td>Overtime Pay:</td>
-                                        <td>$. {salaryReport.overtimePay.toLocaleString()}</td>
+                                        <td>LKR. {salaryReport.overtimePay.toLocaleString()}</td>
                                     </tr>
                                     <tr className="total-row">
                                         <td><strong>Total Salary:</strong></td>
-                                        <td><strong>$. {salaryReport.totalSalary.toLocaleString()}</strong></td>
+                                        <td><strong>LKR. {salaryReport.totalSalary.toLocaleString()}</strong></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -260,7 +260,7 @@ const EmployeeSalary = () => {
                         </div>
 
                         <div className="calculation-note">
-                            <p><strong>Calculation Note:</strong> Regular hours are calculated at $. {salaryReport.hourlyRate}/hr, overtime hours at $. {salaryReport.otRate}/hr</p>
+                            <p><strong>Calculation Note:</strong> Regular hours are calculated at LKR. {salaryReport.hourlyRate}/hr, overtime hours at LKR. {salaryReport.otRate}/hr</p>
                         </div>
 
                         <div className="slip-footer">

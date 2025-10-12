@@ -1,7 +1,7 @@
-// frontend/src/Components/EmployeeManagement/IDCard/EmployeeIDCard.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import html2canvas from 'html2canvas';
 import './EmployeeIDCard.css';
 
 const BASE = "http://localhost:5000";
@@ -11,6 +11,8 @@ const EmployeeIDCard = () => {
     const navigate = useNavigate();
     const [employee, setEmployee] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [downloading, setDownloading] = useState(false);
+    const idCardRef = useRef(null);
 
     useEffect(() => {
         fetchEmployeeData();
@@ -24,6 +26,37 @@ const EmployeeIDCard = () => {
             console.error('Error fetching employee data:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const downloadIDCardAsPNG = async () => {
+        if (!idCardRef.current) return;
+
+        setDownloading(true);
+        try {
+            const canvas = await html2canvas(idCardRef.current, {
+                scale: 3, // Higher quality
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: null,
+                logging: false
+            });
+
+            const pngFile = canvas.toDataURL('image/png', 1.0);
+            
+            // Create download link
+            const downloadLink = document.createElement('a');
+            downloadLink.href = pngFile;
+            downloadLink.download = `ID_Card_${employee.Employee_ID}_${employee.firstName}_${employee.lastName}.png`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+
+        } catch (error) {
+            console.error('Error generating PNG:', error);
+            alert('Error downloading ID card. Please try again.');
+        } finally {
+            setDownloading(false);
         }
     };
 
@@ -42,11 +75,25 @@ const EmployeeIDCard = () => {
     };
 
     if (loading) {
-        return <div className="loading">Loading employee data...</div>;
+        return (
+            <div className="loading-container">
+                <div className="loading-spinner"></div>
+                <p>Loading employee data...</p>
+            </div>
+        );
     }
 
     if (!employee) {
-        return <div className="error">Employee not found</div>;
+        return (
+            <div className="error-container">
+                <div className="error-icon">⚠</div>
+                <h3>Employee Not Found</h3>
+                <p>The requested employee data could not be loaded.</p>
+                <button onClick={() => navigate('/employee/viewemployee')} className="back-btn">
+                    Back to Employees
+                </button>
+            </div>
+        );
     }
 
     return (
@@ -55,12 +102,28 @@ const EmployeeIDCard = () => {
                 <button onClick={() => navigate('/employee/viewemployee')} className="back-btn">
                     ← Back to Employees
                 </button>
-                <button onClick={printIDCard} className="print-btn">
-                    Print ID Card
-                </button>
+                <div className="action-buttons">
+                    <button 
+                        onClick={downloadIDCardAsPNG} 
+                        disabled={downloading}
+                        className="download-btn"
+                    >
+                        {downloading ? (
+                            <>
+                                <div className="loading-spinner-small"></div>
+                                Downloading...
+                            </>
+                        ) : (
+                            '📥 Download PNG'
+                        )}
+                    </button>
+                    <button onClick={printIDCard} className="print-btn">
+                        🖨️ Print ID Card
+                    </button>
+                </div>
             </div>
 
-            <div className="id-card printable">
+            <div className="id-card printable" ref={idCardRef}>
                 <div className="id-card-header">
                     <div className="company-logo">
                         <h2>Cafe Management</h2>
@@ -77,6 +140,9 @@ const EmployeeIDCard = () => {
                             src={getImageSrc(employee.Add_Image)}
                             alt={`${employee.firstName} ${employee.lastName}`}
                             className="employee-photo"
+                            onError={(e) => {
+                                e.target.src = '/default-avatar.png';
+                            }}
                         />
                         <div className="employee-id">
                             ID: {employee.Employee_ID}
@@ -106,11 +172,15 @@ const EmployeeIDCard = () => {
                 <div className="id-card-footer">
                     <div className="barcode-section">
                         <div className="qr-code-placeholder">
-                            <img 
-                                src={`${BASE}/${employee.qrCode}`} 
-                                alt="QR Code" 
-                                className="qr-code"
-                            />
+                            {employee.qrCode ? (
+                                <img 
+                                    src={`${BASE}/${employee.qrCode}`} 
+                                    alt="QR Code" 
+                                    className="qr-code"
+                                />
+                            ) : (
+                                <div className="qr-placeholder">QR Code</div>
+                            )}
                             <p>Scan for Attendance</p>
                         </div>
                     </div>
@@ -135,6 +205,7 @@ const EmployeeIDCard = () => {
 
             <div className="print-instructions">
                 <p>💡 Tip: Use cardstock paper for best results when printing ID cards</p>
+                <p>📥 PNG download available for digital use</p>
             </div>
         </div>
     );

@@ -198,9 +198,9 @@ const ViewEmployee = () => {
                     </td>
                     <td className="kavi-age">{emp.age}</td>
                     <td className="kavi-hourly-rate">
-                      $. {kaviCalculateHourlyRate(emp.basicSalary)?.toLocaleString()}/hr
+                      LKR. {kaviCalculateHourlyRate(emp.basicSalary)?.toLocaleString()}/hr
                     </td>
-                    <td className="kavi-ot-rate">$. {emp.otRate}/hr</td>
+                    <td className="kavi-ot-rate">LKR. {emp.otRate}/hr</td>
                     <td className="kavi-actions-cell">
                       <div className="kavi-action-buttons">
                         <button
