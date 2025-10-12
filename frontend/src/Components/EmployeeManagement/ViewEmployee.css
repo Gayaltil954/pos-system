@@ -1,120 +1,630 @@
-/* Container */
-.ViewEmployee-container {
-  max-width: 1200px;
-  margin: 40px auto;
-  padding: 20px;
-  background-color: #fefefe;
-  border-radius: 15px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  text-align: center;
+/* frontend/src/Components/EmployeeManagement/ViewEmployee.css */
+.kavi-view-container {
+  padding: 24px;
+  margin-left: -10px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
-/* Heading */
-.ViewEmployee-container h2 {
-  color: #134e4a; /* Deep Teal */
-  margin-bottom: 25px;
+/* Kavi First Letter Styling */
+.kavi-first-letter::first-letter {
+  color: #3b82f6;
+  font-weight: 800;
+  font-size: 1.2em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0 2px;
+}
+
+.kavi-view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #3b82f6;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.kavi-view-header h2 {
+  color: #1e293b;
   font-size: 28px;
   font-weight: 700;
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
 }
 
-/* Employee Table */
-.ViewEmployee-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 0 auto;
-  background-color: #ffffff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-}
-
-.ViewEmployee-table th,
-.ViewEmployee-table td {
-  padding: 12px 15px;
-  text-align: center;
-  border-bottom: 1px solid #ddd;
-}
-
-.ViewEmployee-table th {
-  background-color: #14b8a6; /* Teal */
-  color: #ffffff;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.ViewEmployee-table tbody tr:nth-child(even) {
-  background-color: #f9fafb;
-}
-
-.ViewEmployee-table tbody tr:hover {
-  background-color: #ecfdf5; /* light mint */
-  transition: 0.3s;
-}
-
-/* Employee Photo */
-.ViewEmployee-photo {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #14b8a6;
-}
-
-/* Buttons */
-.ViewEmployee-updateBtn,
-.ViewEmployee-deleteBtn {
-  padding: 6px 12px;
+.kavi-add-btn {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  white-space: nowrap;
 }
 
-.ViewEmployee-updateBtn {
-  background-color: #14b8a6; /* teal */
-  color: #fff;
-  margin-right: 5px;
+.kavi-add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
 }
 
-.ViewEmployee-updateBtn:hover {
-  background-color: #0f766e; /* darker teal */
+/* Search and Filter Section */
+.kavi-search-filter {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  flex-wrap: wrap;
 }
 
-.ViewEmployee-deleteBtn {
-  background-color: #f97316; /* orange */
-  color: #fff;
+.kavi-search-box {
+  flex: 1;
+  position: relative;
+  min-width: 250px;
 }
 
-.ViewEmployee-deleteBtn:hover {
-  background-color: #c2410c; /* darker orange */
+.kavi-search-input {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
-/* Error message */
-.ViewEmployee-error {
-  color: #dc2626; /* red */
-  font-weight: bold;
-  margin: 15px 0;
+.kavi-search-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* Responsive */
+.kavi-search-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.kavi-filter-select {
+  padding: 12px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  min-width: 160px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.kavi-filter-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.kavi-stats {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+  padding: 8px 16px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* Table Styles */
+.kavi-table-container {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.kavi-employee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 1200px;
+}
+
+.kavi-employee-table thead {
+  background: linear-gradient(135deg, #1e293b, #374151);
+}
+
+.kavi-employee-table th {
+  padding: 16px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: white;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #475569;
+  white-space: nowrap;
+}
+
+.kavi-table-row {
+  border-bottom: 1px solid #f1f5f9;
+  transition: all 0.2s ease;
+}
+
+.kavi-table-row:hover {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  transform: none;
+}
+
+.kavi-table-row:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+.kavi-table-row:nth-child(even):hover {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+}
+
+.kavi-employee-table td {
+  padding: 14px 12px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+/* Employee Photo */
+.kavi-employee-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+.kavi-photo-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  border: 2px solid #e2e8f0;
+}
+
+/* Position Badges */
+.kavi-position-badge {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  display: inline-block;
+  text-align: center;
+  min-width: 80px;
+}
+
+.kavi-position-manager {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+}
+
+.kavi-position-supervisor {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: white;
+}
+
+.kavi-position-shift-supervisor {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+}
+
+.kavi-position-staff {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+}
+
+.kavi-position-barista {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+}
+
+/* Action Buttons */
+.kavi-action-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+
+.kavi-id-card-btn {
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 60px;
+  white-space: nowrap;
+}
+
+.kavi-update-btn {
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 60px;
+  white-space: nowrap;
+}
+
+.kavi-delete-btn {
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 60px;
+  white-space: nowrap;
+}
+
+.kavi-id-card-btn:hover,
+.kavi-update-btn:hover,
+.kavi-delete-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Loading State */
+.kavi-loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.kavi-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f1f5f9;
+  border-top: 3px solid #3b82f6;
+  border-radius: 50%;
+  animation: kavi-spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes kavi-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Error State */
+.kavi-error-message {
+  text-align: center;
+  background: white;
+  padding: 40px 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #ef4444;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.kavi-error-message p {
+  color: #ef4444;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.kavi-retry-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.kavi-retry-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* No Data State */
+.kavi-no-data {
+  text-align: center;
+  padding: 60px 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.kavi-no-data p {
+  color: #64748b;
+  font-size: 16px;
+  margin-bottom: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.kavi-no-data .kavi-add-btn {
+  margin-top: 8px;
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+  .kavi-view-container {
+    margin-left: 220px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .kavi-view-container {
+    margin-left: 200px;
+    padding: 16px;
+  }
+  
+  .kavi-search-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .kavi-search-box,
+  .kavi-filter-select {
+    width: 100%;
+    min-width: auto;
+  }
+  
+  .kavi-stats {
+    align-self: flex-start;
+  }
+  
+  .kavi-employee-table {
+    min-width: 1100px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .kavi-view-container {
+    margin-left: 180px;
+    padding: 16px;
+  }
+  
+  .kavi-view-header {
+    padding: 20px;
+  }
+  
+  .kavi-view-header h2 {
+    font-size: 24px;
+  }
+  
+  .kavi-search-filter {
+    padding: 16px;
+  }
+}
+
 @media (max-width: 768px) {
-  .ViewEmployee-table th,
-  .ViewEmployee-table td {
-    padding: 10px 8px;
+  .kavi-view-container {
+    margin-left: 0;
+    padding: 12px;
+    margin-top: 60px; /* Add space for mobile header */
   }
-
-  .ViewEmployee-photo {
-    width: 50px;
-    height: 50px;
+  
+  .kavi-view-header {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+    padding: 20px 16px;
+    margin-bottom: 20px;
   }
-
-  .ViewEmployee-updateBtn,
-  .ViewEmployee-deleteBtn {
-    padding: 5px 10px;
+  
+  .kavi-view-header h2 {
+    font-size: 22px;
+    min-width: auto;
+  }
+  
+  .kavi-search-filter {
+    padding: 16px;
+    gap: 12px;
+  }
+  
+  .kavi-action-buttons {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .kavi-id-card-btn,
+  .kavi-update-btn,
+  .kavi-delete-btn {
+    min-width: 70px;
     font-size: 12px;
+    padding: 8px 12px;
+  }
+  
+  .kavi-employee-table {
+    min-width: 1000px;
+    font-size: 13px;
+  }
+  
+  .kavi-employee-table th,
+  .kavi-employee-table td {
+    padding: 12px 8px;
+  }
+  
+  .kavi-loading-spinner,
+  .kavi-error-message,
+  .kavi-no-data {
+    margin: 0;
+    padding: 40px 20px;
+  }
+  
+  .kavi-employee-photo,
+  .kavi-photo-placeholder {
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kavi-view-container {
+    padding: 8px;
+    margin-top: 60px;
+  }
+  
+  .kavi-view-header {
+    padding: 16px 12px;
+    border-radius: 8px;
+  }
+  
+  .kavi-view-header h2 {
+    font-size: 20px;
+  }
+  
+  .kavi-add-btn {
+    padding: 10px 20px;
+    font-size: 13px;
+    width: 100%;
+  }
+  
+  .kavi-search-filter {
+    padding: 12px;
+    border-radius: 8px;
+  }
+  
+  .kavi-search-input,
+  .kavi-filter-select {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  
+  .kavi-stats {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  
+  .kavi-loading-spinner,
+  .kavi-error-message,
+  .kavi-no-data {
+    padding: 32px 16px;
+    border-radius: 8px;
+  }
+  
+  .kavi-loading-spinner {
+    font-size: 14px;
+  }
+  
+  .kavi-error-message p,
+  .kavi-no-data p {
+    font-size: 14px;
+  }
+  
+  .kavi-action-buttons {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .kavi-id-card-btn,
+  .kavi-update-btn,
+  .kavi-delete-btn {
+    min-width: 100%;
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .kavi-view-container {
+    margin-left: 0;
+    padding: 0;
+    background: white;
+  }
+  
+  .kavi-view-header,
+  .kavi-search-filter,
+  .kavi-add-btn,
+  .kavi-action-buttons {
+    display: none;
+  }
+  
+  .kavi-table-container {
+    box-shadow: none;
+    overflow: visible;
+  }
+  
+  .kavi-employee-table {
+    min-width: auto;
+    width: 100%;
   }
 }

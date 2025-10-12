@@ -1,3 +1,4 @@
+// frontend/src/Components/EmployeeManagement/Sidebar/Sidebar.jsx
 import React from "react";
 import { NavLink } from "react-router-dom";
 import {
@@ -7,18 +8,23 @@ import {
   CheckSquare,
   Wallet,
   BarChart2,
-  User // <-- added for Account
+  User,
+  QrCode,
+  Clock,
+  IdCard
 } from "lucide-react";
-
 import "./Sidebar.css";
 
 const Sidebar = () => {
   return (
     <div className="sidebar">
-      <div className="sidebar-header">Owner Panel</div>
+      <div className="sidebar-header">
+        <h3>Cafe Management</h3>
+        <p>Owner Panel</p>
+      </div>
 
       <nav className="sidebar-nav">
-        <NavLink to="/" end className="sidebar-link">
+        <NavLink to="/employee" end className="sidebar-link">
           <LayoutDashboard size={20} />
           <span>Dashboard</span>
         </NavLink>
@@ -33,9 +39,14 @@ const Sidebar = () => {
           <span>View Employees</span>
         </NavLink>
 
-        <NavLink to="/employee/attendance-status" className="sidebar-link">
-          <CheckSquare size={20} />
-          <span>Attendance Status</span>
+        <NavLink to="/employee/qr-scanner" className="sidebar-link">
+          <QrCode size={20} />
+          <span>QR Scanner</span>
+        </NavLink>
+
+        <NavLink to="/employee/attendance-records" className="sidebar-link">
+          <Clock size={20} />
+          <span>Attendance</span>
         </NavLink>
 
         <NavLink to="/employee/salary" className="sidebar-link">
@@ -48,8 +59,7 @@ const Sidebar = () => {
           <span>Reports</span>
         </NavLink>
 
-        {/* Account Link with proper icon */}
-        <NavLink to="/acc" className="sidebar-link Account">
+        <NavLink to="/employee/account" className="sidebar-link">
           <User size={20} />
           <span>Account</span>
         </NavLink>

@@ -1,0 +1,738 @@
+/* frontend/src/Components/EmployeeManagement/Attendance/QRScanner.css */
+.kavi-qr-scanner-container {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #f8fafc;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.kavi-qr-scanner-header {
+    text-align: center;
+    margin-bottom: 32px;
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.kavi-qr-scanner-header h2 {
+    color: #1e293b;
+    margin-bottom: 8px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.kavi-qr-scanner-header p {
+    color: #64748b;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.kavi-scanner-options {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.kavi-manual-scan-btn, 
+.kavi-refresh-scanner-btn, 
+.kavi-retry-camera-btn,
+.kavi-stop-scanner-btn,
+.kavi-start-scanner-btn,
+.kavi-permission-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.kavi-manual-scan-btn {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+.kavi-manual-scan-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 114, 128, 0.4);
+}
+
+.kavi-refresh-scanner-btn {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: white;
+}
+
+.kavi-refresh-scanner-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+}
+
+.kavi-retry-camera-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.kavi-retry-camera-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.kavi-stop-scanner-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.kavi-stop-scanner-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.kavi-start-scanner-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.kavi-start-scanner-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.kavi-permission-btn {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: white;
+}
+
+.kavi-permission-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+.kavi-scanner-status {
+    text-align: center;
+    margin-bottom: 24px;
+    font-weight: 600;
+}
+
+.kavi-status-active {
+    color: #059669;
+    background: #d1fae5;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: inline-block;
+    border-left: 4px solid #10b981;
+}
+
+.kavi-status-inactive {
+    color: #d97706;
+    background: #fef3c7;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: inline-block;
+    border-left: 4px solid #f59e0b;
+}
+
+.kavi-status-error {
+    color: #dc2626;
+    background: #fef2f2;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: inline-block;
+    border-left: 4px solid #ef4444;
+}
+
+.kavi-status-loading {
+    color: #d97706;
+    background: #fffbeb;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: inline-block;
+    border-left: 4px solid #f59e0b;
+}
+
+.kavi-qr-scanner-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.kavi-scanner-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.kavi-scanner-wrapper {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    background: #000;
+    min-height: 400px;
+    border: 3px solid #3b82f6;
+}
+
+.kavi-qr-reader {
+    width: 100%;
+    min-height: 400px;
+    background: #000;
+}
+
+.kavi-camera-error {
+    background: #fef2f2;
+    border: 2px solid #fecaca;
+    border-radius: 12px;
+    padding: 40px 30px;
+    text-align: center;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.kavi-error-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.8;
+}
+
+.kavi-camera-error h4 {
+    color: #dc2626;
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kavi-camera-error p {
+    color: #7f1d1d;
+    margin-bottom: 20px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.kavi-camera-error ul {
+    text-align: left;
+    color: #7f1d1d;
+    margin-bottom: 25px;
+    padding-left: 20px;
+}
+
+.kavi-camera-error li {
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.kavi-camera-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.kavi-retry-btn, 
+.kavi-manual-fallback-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 140px;
+}
+
+.kavi-retry-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.kavi-retry-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.kavi-manual-fallback-btn {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+.kavi-manual-fallback-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 114, 128, 0.4);
+}
+
+.kavi-permission-instructions {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.kavi-permission-instructions p {
+    color: #1e293b;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.kavi-permission-instructions ul {
+    color: #475569;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.kavi-permission-instructions li {
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.kavi-scanner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    z-index: 10;
+    border-radius: 12px;
+}
+
+.kavi-scanner-paused {
+    text-align: center;
+    padding: 30px;
+}
+
+.kavi-paused-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.kavi-scanner-paused h4 {
+    margin: 0 0 8px 0;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.kavi-scanner-paused p {
+    margin: 0 0 20px 0;
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+.kavi-start-overlay-btn {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.kavi-start-overlay-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.kavi-loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+}
+
+.kavi-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid white;
+    border-radius: 50%;
+    animation: kavi-spin 1s linear infinite;
+}
+
+@keyframes kavi-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.kavi-scan-result {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    border: 3px solid;
+    border-radius: 12px;
+    background: white;
+    animation: kavi-fadeIn 0.3s ease-in;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes kavi-fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.kavi-result-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.kavi-result-content {
+    flex: 1;
+}
+
+.kavi-result-content h4 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.kavi-result-content p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.kavi-work-details {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 2px solid #e2e8f0;
+}
+
+.kavi-work-details p {
+    margin: 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.kavi-scanner-status-note {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.kavi-scanner-status-note small {
+    color: #64748b;
+    font-size: 12px;
+    font-style: italic;
+}
+
+.kavi-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.kavi-employee-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #3b82f6;
+}
+
+.kavi-employee-card h3 {
+    margin: 0 0 20px 0;
+    color: #1e293b;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 12px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kavi-employee-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kavi-detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.kavi-detail-item:last-child {
+    border-bottom: none;
+}
+
+.kavi-detail-item label {
+    font-weight: 600;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.kavi-detail-item span {
+    color: #1e293b;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.kavi-scan-history {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.kavi-scan-history h4 {
+    margin: 0 0 20px 0;
+    color: #1e293b;
+    font-size: 18px;
+    font-weight: 700;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 12px;
+}
+
+.kavi-history-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+}
+
+.kavi-history-item:hover {
+    background: #f8fafc;
+    transform: translateX(4px);
+}
+
+.kavi-history-item:last-child {
+    border-bottom: none;
+}
+
+.kavi-history-type {
+    font-weight: 700;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    min-width: 45px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kavi-history-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kavi-employee-name {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.kavi-scan-time {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.kavi-scanner-instructions {
+    background: #f0f9ff;
+    padding: 24px;
+    border-radius: 12px;
+    border-left: 4px solid #3b82f6;
+    margin-top: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.kavi-scanner-instructions h4 {
+    margin: 0 0 16px 0;
+    color: #1d4ed8;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.kavi-scanner-instructions ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #374151;
+}
+
+.kavi-scanner-instructions li {
+    margin-bottom: 12px;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.kavi-scanner-instructions strong {
+    color: #1e293b;
+    font-weight: 700;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .kavi-qr-scanner-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .kavi-scanner-wrapper, 
+    .kavi-camera-error {
+        min-height: 350px;
+    }
+}
+
+@media (max-width: 768px) {
+    .kavi-qr-scanner-container {
+        padding: 16px;
+    }
+    
+    .kavi-qr-scanner-header {
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+    
+    .kavi-qr-scanner-header h2 {
+        font-size: 24px;
+    }
+    
+    .kavi-scanner-options {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    
+    .kavi-manual-scan-btn, 
+    .kavi-refresh-scanner-btn, 
+    .kavi-retry-camera-btn,
+    .kavi-stop-scanner-btn,
+    .kavi-start-scanner-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .kavi-scanner-wrapper, 
+    .kavi-camera-error {
+        min-height: 300px;
+    }
+    
+    .kavi-scan-result {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding: 20px;
+    }
+    
+    .kavi-camera-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .kavi-retry-btn, 
+    .kavi-manual-fallback-btn {
+        width: 100%;
+    }
+    
+    .kavi-detail-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    
+    .kavi-employee-card,
+    .kavi-scan-history,
+    .kavi-scanner-instructions {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .kavi-qr-scanner-container {
+        padding: 12px;
+    }
+    
+    .kavi-qr-scanner-header {
+        padding: 16px;
+    }
+    
+    .kavi-qr-scanner-header h2 {
+        font-size: 22px;
+    }
+    
+    .kavi-scanner-wrapper, 
+    .kavi-camera-error {
+        min-height: 280px;
+    }
+    
+    .kavi-camera-error {
+        padding: 24px 16px;
+    }
+    
+    .kavi-error-icon {
+        font-size: 48px;
+    }
+    
+    .kavi-employee-card,
+    .kavi-scan-history,
+    .kavi-scanner-instructions {
+        padding: 16px;
+    }
+    
+    .kavi-scanner-instructions ul {
+        padding-left: 16px;
+    }
+    
+    .kavi-scanner-instructions li {
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .kavi-qr-scanner-container {
+        background: white;
+        padding: 0;
+    }
+    
+    .kavi-scanner-options,
+    .kavi-scanner-wrapper,
+    .kavi-camera-error {
+        display: none;
+    }
+    
+    .kavi-qr-scanner-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .kavi-employee-card,
+    .kavi-scan-history {
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+    }
+}

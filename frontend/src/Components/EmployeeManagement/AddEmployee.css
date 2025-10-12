@@ -1,98 +1,128 @@
-/* Container */
 .AddEmployee-container {
-  max-width: 700px;
-  margin: 50px auto;
-  padding: 40px 50px;
-  background-color: #F5DDCA; /* Light Sand */
-  border-radius: 15px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 30px;
+    max-width: 900px;
+    margin: 0 auto;
+    background: #f8f9fa;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-/* Title */
 .AddEmployee-title {
-  text-align: center;
-  font-size: 28px;
-  font-weight: 600;
-  color: #1E5B66; /* Deep Teal */
-  margin-bottom: 25px;
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2rem;
 }
 
-/* Messages */
-.AddEmployee-message {
-  text-align: center;
-  font-size: 16px;
-  margin-bottom: 20px;
-  color: #F4A300; /* Bright Orange for success/warning */
+.AddEmployee-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-/* Form groups */
-.AddEmployee-form .AddEmployee-group {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 20px;
+.AddEmployee-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
 }
 
-.AddEmployee-form .AddEmployee-group label {
-  font-weight: 500;
-  margin-bottom: 8px;
-  color: #1E5B66; /* Deep Teal */
+.AddEmployee-group {
+    display: flex;
+    flex-direction: column;
 }
 
-/* Inputs */
-.AddEmployee-form .AddEmployee-group input,
-.AddEmployee-form .AddEmployee-group select,
-.AddEmployee-form .AddEmployee-group textarea {
-  padding: 10px 15px;
-  font-size: 15px;
-  border: 1px solid #D1A380; /* Warm Beige border */
-  border-radius: 8px;
-  outline: none;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+.AddEmployee-group.full-width {
+    grid-column: 1 / -1;
 }
 
-.AddEmployee-form .AddEmployee-group input:focus,
-.AddEmployee-form .AddEmployee-group select:focus,
-.AddEmployee-form .AddEmployee-group textarea:focus {
-  border-color: #F4A300; /* Bright Orange focus */
-  box-shadow: 0 0 6px rgba(244, 163, 0, 0.4);
+.AddEmployee-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
 }
 
-.AddEmployee-form textarea {
-  resize: vertical;
-  min-height: 80px;
+.AddEmployee-group input,
+.AddEmployee-group select,
+.AddEmployee-group textarea {
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.3s;
 }
 
-.AddEmployee-form select {
-  cursor: pointer;
+.AddEmployee-group input:focus,
+.AddEmployee-group select:focus,
+.AddEmployee-group textarea:focus {
+    border-color: #007bff;
+    outline: none;
 }
 
-/* Submit Button */
+.readonly-input {
+    background-color: #f8f9fa;
+    color: #666;
+}
+
+.AddEmployee-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.AddEmployee-group small {
+    margin-top: 5px;
+    color: #666;
+    font-size: 12px;
+}
+
 .AddEmployee-btn {
-  width: 100%;
-  padding: 12px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #fff;
-  background-color: #1E5B66; /* Deep Teal */
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+    background: #007bff;
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-top: 10px;
 }
 
-.AddEmployee-btn:hover {
-  background-color: #F4A300; /* Bright Orange */
-  color: #fff;
-  transform: translateY(-2px);
+.AddEmployee-btn:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.AddEmployee-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.AddEmployee-message {
+    padding: 15px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.AddEmployee-message.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.AddEmployee-message.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
 }
 
 @media (max-width: 768px) {
-  .AddEmployee-container {
-    padding: 30px 25px;
-  }
-
-  .AddEmployee-title {
-    font-size: 24px;
-  }
+    .AddEmployee-form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .AddEmployee-container {
+        padding: 20px;
+        margin: 10px;
+    }
 }
