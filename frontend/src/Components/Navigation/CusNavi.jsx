@@ -65,7 +65,7 @@ const CusNavi = ({ onAddCustomerClick }) => {
 
         <li onClick={() => navigate("/Dashboard")} style={{ cursor: "pointer" }}>
           <FaCog className="icon" />
-          <span>Dashboard</span>
+          <span>Admin Dashboard</span>
         </li>
 
         <li onClick={() => navigate("/Home")} style={{ cursor: "pointer" }}>
