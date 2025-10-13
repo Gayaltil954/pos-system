@@ -15,7 +15,6 @@ function SupplierChatbot({ suppliers }) {
     }
   }, [messages]);
 
-  // Helper: Map question keywords to supplier fields
   const fieldMap = {
     status: ["status", "state", "condition"],
     balance: ["balance", "account", "money"],
@@ -28,7 +27,6 @@ function SupplierChatbot({ suppliers }) {
     notes: ["note", "remarks", "info"],
   };
 
-  // Helper: Detect which fields are being asked about
   const detectFields = (query) => {
     const detected = [];
     for (const field in fieldMap) {
@@ -40,9 +38,24 @@ function SupplierChatbot({ suppliers }) {
   };
 
   const processQuery = (query, suppliers) => {
-    query = query.toLowerCase();
+    query = query.toLowerCase().trim();
+    if (!query) return "Please ask a question about suppliers.";
 
-    // 1️⃣ Check balance filters
+    // Active/Inactive suppliers
+    if (query.includes("active")) {
+      const activeSuppliers = suppliers.filter((s) => s.status === "Active");
+      return activeSuppliers.length
+        ? `Active suppliers: ${activeSuppliers.map((s) => s.supplierName).join(", ")}`
+        : "No active suppliers found.";
+    }
+    if (query.includes("inactive")) {
+      const inactiveSuppliers = suppliers.filter((s) => s.status === "Inactive");
+      return inactiveSuppliers.length
+        ? `Inactive suppliers: ${inactiveSuppliers.map((s) => s.supplierName).join(", ")}`
+        : "No inactive suppliers found.";
+    }
+
+    // Balance queries
     const balanceMatch = query.match(/balance\s*(>|<|>=|<=)?\s*(\d+)/);
     if (balanceMatch) {
       const operator = balanceMatch[1] || ">";
@@ -55,43 +68,26 @@ function SupplierChatbot({ suppliers }) {
         return false;
       });
       return filtered.length
-        ? `Suppliers with balance ${operator} $${amount}: ${filtered
-            .map((s) => s.supplierName)
-            .join(", ")}`
+        ? `Suppliers with balance ${operator} $${amount}: ${filtered.map((s) => s.supplierName).join(", ")}`
         : `No suppliers found with balance ${operator} $${amount}`;
     }
 
-    // 2️⃣ Status-based queries
-    if (query.includes("active suppliers")) {
-      const active = suppliers.filter((s) => s.status === "Active");
-      return active.length
-        ? `Active suppliers: ${active.map((s) => s.supplierName).join(", ")}`
-        : "No active suppliers found.";
-    }
-    if (query.includes("inactive suppliers")) {
-      const inactive = suppliers.filter((s) => s.status === "Inactive");
-      return inactive.length
-        ? `Inactive suppliers: ${inactive.map((s) => s.supplierName).join(", ")}`
-        : "No inactive suppliers found.";
-    }
-
-    // 3️⃣ Match supplier by name (fuzzy match)
+    // Match by supplier name
     const supplierMatch = suppliers.find((s) =>
       query.includes(s.supplierName.toLowerCase())
     );
     if (!supplierMatch) return "Sorry, I couldn't find that supplier.";
 
-    // 4️⃣ Detect fields requested
+    // Detect fields
     const fields = detectFields(query);
     if (fields.length === 0) {
-      // No specific field detected, show summary
       return `Supplier: ${supplierMatch.supplierName}
 Status: ${supplierMatch.status}
 Balance: $${supplierMatch.accountBalance.toFixed(2)}
 Payment Terms: ${supplierMatch.paymentTerms}`;
     }
 
-    // 5️⃣ Build response dynamically
+    // Dynamic response
     const responses = fields.map((field) => {
       switch (field) {
         case "status":
@@ -99,18 +95,17 @@ Payment Terms: ${supplierMatch.paymentTerms}`;
         case "balance":
           return `${supplierMatch.supplierName} has a balance of $${supplierMatch.accountBalance.toFixed(2)}`;
         case "products":
-          const products = supplierMatch.productsSupplied
+          if (!supplierMatch.productsSupplied || supplierMatch.productsSupplied.length === 0)
+            return `${supplierMatch.supplierName} has not supplied any products yet.`;
+          return `Products supplied by ${supplierMatch.supplierName}: ${supplierMatch.productsSupplied
             .map((p) => `${p.productName} (${p.quantitySupplied})`)
-            .join(", ");
-          return products
-            ? `Products supplied by ${supplierMatch.supplierName}: ${products}`
-            : `${supplierMatch.supplierName} has not supplied any products yet.`;
+            .join(", ")}`;
         case "contactPerson":
           return `Contact person: ${supplierMatch.contactPerson || "N/A"}`;
         case "phoneNumber":
-          return `Phone: ${supplierMatch.phoneNumber}`;
+          return `Phone: ${supplierMatch.phoneNumber || "N/A"}`;
         case "email":
-          return `Email: ${supplierMatch.email}`;
+          return `Email: ${supplierMatch.email || "N/A"}`;
         case "address":
           return `Address: ${supplierMatch.address || "N/A"}`;
         case "paymentTerms":
@@ -127,28 +122,18 @@ Payment Terms: ${supplierMatch.paymentTerms}`;
 
   const handleSend = () => {
     if (!input.trim()) return;
-
     const userMessage = { sender: "user", text: input };
     setMessages((prev) => [...prev, userMessage]);
-
     const botReply = processQuery(input, suppliers);
     const botMessage = { sender: "bot", text: botReply };
     setMessages((prev) => [...prev, botMessage]);
-
     setInput("");
   };
 
   return (
     <>
-      {/* Floating Chat Button */}
-      <button
-        className={`chatToggleButton ${open ? "open" : ""}`}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        💬
-      </button>
+      <button className={`chatToggleButton ${open ? "open" : ""}`} onClick={() => setOpen(!open)}>💬</button>
 
-      {/* Chat Window */}
       <div className={`chatWindowContainer ${open ? "show" : ""}`}>
         <div className="chatWindow">
           <div className="chatHeader">
@@ -158,13 +143,8 @@ Payment Terms: ${supplierMatch.paymentTerms}`;
 
           <div className="chatMessages">
             {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`chatMessage ${m.sender === "bot" ? "bot" : "user"}`}
-              >
-                {m.text.split("\n").map((line, idx) => (
-                  <div key={idx}>{line}</div>
-                ))}
+              <div key={i} className={`chatMessage ${m.sender === "bot" ? "bot" : "user"}`}>
+                {m.text.split("\n").map((line, idx) => <div key={idx}>{line}</div>)}
               </div>
             ))}
             <div ref={messagesEndRef} />

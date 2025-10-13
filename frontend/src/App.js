@@ -32,6 +32,7 @@ import SupplierCreate from './Components/Supplier/SupplierCreate.jsx';
 import SupplierRead from './Components/Supplier/SupplierRead.jsx';
 import SupplierProfiles from './Components/Supplier/SupplierProfiles.jsx';
 import SupplierProfileDetails from './Components/Supplier/SupplierProfileDetails.jsx';
+import TopSuppliers from "./Components/Supplier/TopSuppliers";
 
 // ✅ Customer Management
 import CusPage from './Components/cusManagement/cusPage.jsx';
@@ -119,6 +120,7 @@ function App() {
       <Route path="/supplier-read" element={<SupplierRead />} />
       <Route path="/supplier-profiles" element={<SupplierProfiles />} />
       <Route path="/supplier-profiles/:id" element={<SupplierProfileDetails />} />
+      <Route path="/top-suppliers" element={<TopSuppliers />} /> 
 
 {/* 🔹 Customer Management */}
       <Route path="/customers" element={<CusPage />} />

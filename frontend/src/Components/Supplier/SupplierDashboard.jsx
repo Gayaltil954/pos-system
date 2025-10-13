@@ -195,6 +195,7 @@ function SupplierDashboard() {
         <a href="/supplier-create">+ Add Supplier</a>
         <a href="/supplier-read">View Suppliers</a>
         <a href="/supplier-profiles">Profiles</a>
+        <a href="/top-suppliers">Elite Suppliers</a>
         
       </aside>
 
