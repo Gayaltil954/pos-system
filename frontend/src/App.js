@@ -53,6 +53,9 @@ import InventoryUpdate from './Components/inventory/inventory-update.jsx';
 // ✅ Table Management
 import TableManagement from './Components/Table/table.jsx';
 
+// ✅ Statistics
+import Statistics from './Components/Statistics/Statistics.jsx';
+
 function App() {
   const [cartItems, setCartItems] = useState([]);
   const [discount, setDiscount] = useState(0);
@@ -159,6 +162,9 @@ function App() {
 
       {/* 🔹 Table Management */}
       <Route path="/tables" element={<TableManagement />} />
+
+      {/* 🔹 Statistics */}
+      <Route path="/statistics" element={<Statistics />} />
     </Routes>
   );
 }

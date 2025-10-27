@@ -205,13 +205,6 @@ const TableManagement = () => {
                   <span className="info-value">{table.capacity} persons</span>
                 </div>
                 
-                {table.currentOrderId && (
-                  <div className="table-info">
-                    <span className="info-label">🧾 Order ID:</span>
-                    <span className="info-value">{table.currentOrderId}</span>
-                  </div>
-                )}
-                
                 <div className="table-info">
                   <span className="info-label">📅 Created:</span>
                   <span className="info-value">

@@ -99,7 +99,6 @@ const Item = ({ onAddToCart }) => {
             <h4>{searchedItem.name}</h4>
             <p>Category: {searchedItem.category}</p>
             <p>Price: ${searchedItem.price}</p>
-            <p>Stock: {searchedItem.quantity}</p>
             <button onClick={() => onAddToCart(searchedItem)}>Add to Cart</button>
           </div>
         )}
@@ -129,9 +128,8 @@ const Item = ({ onAddToCart }) => {
               </div>
             )}
             <h3>{product.name}</h3>
-            <p className="price">${product.price.toFixed(2)}</p>
-            <p className="stock">In Stock ({product.quantity})</p>
             <p className="category">{product.category}</p>
+            <p className="price">${product.price.toFixed(2)}</p>
           </div>
           ))
         ) : (

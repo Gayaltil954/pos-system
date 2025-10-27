@@ -1,5 +1,5 @@
 // frontend/src/Components/Cart.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { useNavigate } from "react-router-dom";
@@ -30,12 +30,39 @@ const Cart = ({
   const [phone, setPhone] = useState("");
   const [customer, setCustomer] = useState(null);
   const [redeemedPoints, setRedeemedPoints] = useState(0);
+  
+  // Table management states
+  const [availableTables, setAvailableTables] = useState([]);
+  const [loadingTables, setLoadingTables] = useState(false);
 
   // Calculate totals
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * (item.qty || 1), 0);
   const couponDiscount = coupon === "SAVE10" ? subtotal * 0.1 : 0;
   const loyaltyDiscount = redeemedPoints;
   const finalTotal = subtotal - couponDiscount - discount - loyaltyDiscount;
+
+  // Fetch available tables when Dine-In is selected
+  useEffect(() => {
+    if (orderType === "Dine-In") {
+      fetchAvailableTables();
+    }
+  }, [orderType]);
+
+  const fetchAvailableTables = async () => {
+    setLoadingTables(true);
+    try {
+      const response = await axios.get("http://localhost:5000/tables");
+      // Filter only available tables
+      const available = response.data.filter(table => table.status === "available");
+      setAvailableTables(available);
+      console.log("✅ Available tables loaded:", available.length);
+    } catch (error) {
+      console.error("Error fetching tables:", error);
+      alert("Failed to load available tables. You can still enter table number manually.");
+    } finally {
+      setLoadingTables(false);
+    }
+  };
 
   // --- Coupon handler ---
   const handleCoupon = () => {
@@ -308,13 +335,39 @@ const Cart = ({
         </div>
 
         {orderType === "Dine-In" && (
-          <input
-            type="text"
-            placeholder="Enter Table Number"
-            value={tableNumber}
-            onChange={(e) => setTableNumber(e.target.value)}
-            className="table-input"
-          />
+          <div className="table-selection">
+            {loadingTables ? (
+              <p className="loading-text">Loading available tables...</p>
+            ) : availableTables.length > 0 ? (
+              <select
+                value={tableNumber}
+                onChange={(e) => setTableNumber(e.target.value)}
+                className="table-select"
+              >
+                <option value="">Select Available Table</option>
+                {availableTables.map((table) => (
+                  <option key={table._id} value={table.tableNumber}>
+                    Table {table.tableNumber} (Capacity: {table.capacity})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="text"
+                placeholder="Enter Table Number (No tables available)"
+                value={tableNumber}
+                onChange={(e) => setTableNumber(e.target.value)}
+                className="table-input"
+              />
+            )}
+            <button 
+              className="refresh-tables-btn" 
+              onClick={fetchAvailableTables}
+              title="Refresh available tables"
+            >
+              🔄
+            </button>
+          </div>
         )}
       </div>
 

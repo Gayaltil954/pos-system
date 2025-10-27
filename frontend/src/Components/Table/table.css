@@ -1,5 +1,3 @@
-/* frontend/src/Components/Table/table.css */
-
 .table-management {
   padding: 30px;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
@@ -174,6 +172,15 @@
   font-size: 20px;
 }
 
+/* 👇 Order ID small style (inside header) */
+.table-card-header .order-id {
+  font-size: 13px;
+  color: #7f8c8d;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+/* Status badges */
 .status-badge {
   padding: 6px 12px;
   border-radius: 20px;
@@ -217,6 +224,14 @@
 .info-value {
   color: #2c3e50;
   font-weight: 600;
+}
+
+/* 👇 Order ID small style (inside table info) */
+.table-info .order-id {
+  font-size: 12px;
+  color: #7f8c8d;
+  font-weight: 500;
+  word-break: break-all;
 }
 
 /* Table Card Actions */
@@ -447,5 +462,11 @@
 
   .stat-number {
     font-size: 28px;
+  }
+
+  /* Smaller Order ID text on mobile */
+  .table-info .order-id,
+  .table-card-header .order-id {
+    font-size: 11px;
   }
 }

@@ -86,11 +86,11 @@ const getAllBills = async (req, res, next) => {
 const addBills = async (req, res, next) => {
   const { email, customerId, ...orderData } = req.body;
   let bill;
- let customer; // ✅ declare outside try block
+  let customer; // ✅ declare outside try block
   try {
     // Find last bill number
     const lastBill = await Billing.findOne().sort({ _id: -1 });
-    const customer = customerId ? await cusmodel.findById(customerId) : null;
+    customer = customerId ? await cusmodel.findById(customerId) : null;
 
     let lastNumber = 0;
     if (lastBill && lastBill.billNumber) {
@@ -108,6 +108,27 @@ const addBills = async (req, res, next) => {
     });
 
     await bill.save();
+
+    // ✅ Automatically reserve table for Dine-In orders
+    if (orderData.orderType === "Dine-In" && orderData.tableNumber) {
+      try {
+        const Table = require("../../Model/TableModel/Table");
+        const table = await Table.findOne({ tableNumber: parseInt(orderData.tableNumber) });
+        
+        if (table) {
+          // Update table status to occupied and link with this bill
+          table.status = "occupied";
+          table.currentOrderId = bill._id;
+          await table.save();
+          console.log(`✅ Table ${orderData.tableNumber} automatically reserved for bill ${newBillNumber}`);
+        } else {
+          console.log(`⚠️ Table ${orderData.tableNumber} not found in system`);
+        }
+      } catch (tableError) {
+        console.error("Error updating table status:", tableError.message);
+        // Don't fail the bill creation if table update fails
+      }
+    }
 
     // ✅ Calculate loyalty points
     const loyaltyPoints = Math.floor(bill.totalAmount / 10);
@@ -212,6 +233,9 @@ const updatebill = async (req, res, next) => {
 
     let bills;
     try {
+        // Get the old bill to check previous status
+        const oldBill = await Billing.findById(id);
+        
         bills = await Billing.findByIdAndUpdate(
             id,
             {
@@ -233,6 +257,25 @@ const updatebill = async (req, res, next) => {
             },
             { new: true }
         );
+
+        // ✅ Automatically free table when bill is marked as "Completed" or "Paid"
+        if (oldBill && orderType === "Dine-In" && tableNumber && 
+            (status === "Completed" || status === "Paid") && 
+            oldBill.status !== status) {
+            try {
+                const Table = require("../../Model/TableModel/Table");
+                const table = await Table.findOne({ tableNumber: parseInt(tableNumber) });
+                
+                if (table && table.currentOrderId && table.currentOrderId.toString() === id) {
+                    table.status = "available";
+                    table.currentOrderId = null;
+                    await table.save();
+                    console.log(`✅ Table ${tableNumber} automatically freed after bill completion`);
+                }
+            } catch (tableError) {
+                console.error("Error freeing table:", tableError.message);
+            }
+        }
     } catch (err) {
         console.log(err);
     }
@@ -251,6 +294,23 @@ const deletebill = async (req, res, next) => {
     let bill;
     try {
         bill = await Billing.findByIdAndDelete(id);
+
+        // ✅ Automatically free table when bill is deleted (for Dine-In orders)
+        if (bill && bill.orderType === "Dine-In" && bill.tableNumber) {
+            try {
+                const Table = require("../../Model/TableModel/Table");
+                const table = await Table.findOne({ tableNumber: parseInt(bill.tableNumber) });
+                
+                if (table && table.currentOrderId && table.currentOrderId.toString() === id) {
+                    table.status = "available";
+                    table.currentOrderId = null;
+                    await table.save();
+                    console.log(`✅ Table ${bill.tableNumber} automatically freed after bill deletion`);
+                }
+            } catch (tableError) {
+                console.error("Error freeing table:", tableError.message);
+            }
+        }
     } catch (err) {
         console.log(err);
     }
