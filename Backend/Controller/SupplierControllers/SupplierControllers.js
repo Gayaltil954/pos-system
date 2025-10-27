@@ -1,5 +1,5 @@
 const Supplier = require("../../Model/SupplierModel/SupplierModel");
-const { sendEmail } = require("../../services/emailService"); // <-- create this service
+const { sendEmail } = require("../../services/emailService"); // service
 
 // Get all suppliers
 const getAllSuppliers = async (req, res, next) => {
@@ -49,7 +49,7 @@ const addSupplier = async (req, res, next) => {
 
         await supplier.save();
 
-              // ✅ Send email if provided
+    // ✅ Send email if provided
     if (email) {
       await sendEmail(
         email,

@@ -9,7 +9,7 @@ router.get("/", SupplierController.getAllSuppliers);
 router.post("/", SupplierController.addSupplier);
 router.get("/:id", SupplierController.getSupplierById);
 router.put("/:id", SupplierController.updateSupplier);
-router.delete("/:id", SupplierController.deleteSupplier); // ✅ added missing delete route
+router.delete("/:id", SupplierController.deleteSupplier); 
 
 // Export
 module.exports = router;

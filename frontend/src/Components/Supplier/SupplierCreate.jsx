@@ -173,7 +173,7 @@ const AddSupplier = () => {
           {/* Payment & Status */}
           <div className="supCreate-form-group">
             <label>Payment Terms</label>
-            <input type="text" name="paymentTerms" placeholder="e.g., 30 days" required />
+            <input type="text" name="paymentTerms" placeholder="e.g., COD" required />
           </div>
 
           <div className="supCreate-form-group">
